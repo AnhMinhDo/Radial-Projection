@@ -280,22 +280,26 @@ new FormModel {
 						add( new FormComponent( "javax.swing.JLabel" ) {
 							name: "labelTargetXYPixelSize"
 							"text": "<html>target_xy pixel size(nm)</html>"
+							"visible": false
 						}, new FormLayoutConstraints( class net.miginfocom.layout.CC ) {
 							"value": "cell 0 1"
 						} )
 						add( new FormComponent( "javax.swing.JSpinner" ) {
 							name: "spinnerXYPixelSizeCreateSideView"
+							"visible": false
 						}, new FormLayoutConstraints( class net.miginfocom.layout.CC ) {
 							"value": "cell 1 1"
 						} )
 						add( new FormComponent( "javax.swing.JLabel" ) {
 							name: "labelTargetZPixelSize"
 							"text": "<html>target_z pixel size(nm)</html>"
+							"visible": false
 						}, new FormLayoutConstraints( class net.miginfocom.layout.CC ) {
 							"value": "cell 0 2"
 						} )
 						add( new FormComponent( "javax.swing.JSpinner" ) {
 							name: "spinnerZPixelSizeCreateSideView"
+							"visible": false
 						}, new FormLayoutConstraints( class net.miginfocom.layout.CC ) {
 							"value": "cell 1 2"
 						} )

@@ -887,12 +887,20 @@ public class MainView extends JFrame {
 
 					//---- labelTargetXYPixelSize ----
 					labelTargetXYPixelSize.setText("<html>target_xy pixel size(nm)</html>");
+					labelTargetXYPixelSize.setVisible(false);
 					panelParametersVesselSegmentation.add(labelTargetXYPixelSize, "cell 0 1");
+
+					//---- spinnerXYPixelSizeCreateSideView ----
+					spinnerXYPixelSizeCreateSideView.setVisible(false);
 					panelParametersVesselSegmentation.add(spinnerXYPixelSizeCreateSideView, "cell 1 1");
 
 					//---- labelTargetZPixelSize ----
 					labelTargetZPixelSize.setText("<html>target_z pixel size(nm)</html>");
+					labelTargetZPixelSize.setVisible(false);
 					panelParametersVesselSegmentation.add(labelTargetZPixelSize, "cell 0 2");
+
+					//---- spinnerZPixelSizeCreateSideView ----
+					spinnerZPixelSizeCreateSideView.setVisible(false);
 					panelParametersVesselSegmentation.add(spinnerZPixelSizeCreateSideView, "cell 1 2");
 
 					//---- labelAnalysisWindow ----
