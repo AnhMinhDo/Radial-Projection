@@ -182,7 +182,7 @@ public class CreateHybridStack {
         // assign to instance variable
         this.smoothedStackWidth = (int) width;
         this.smoothedStackHeight = (int) height;
-        this.smoothedStackSlicesNumber = (int) depth ;
+        this.smoothedStackSlicesNumber = (int) depth;
 //        cellulose = null; lignin = null; celluloseMultiplied = null; ligninMultiplied = null;
         hybridSmoothedStack=smoothedStack;
         return smoothedStack;
