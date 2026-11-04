@@ -38,7 +38,7 @@ public class ImageWindowCentroidSelection extends ImageWindow {
         panel.add(cancelButton);
         this.add(panel);
         this.pack();
-        double magnificationLevel = 4.0;
+        double magnificationLevel = 3.0;
         canvas.setMagnification(magnificationLevel);
         // Get screen dimensions
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
