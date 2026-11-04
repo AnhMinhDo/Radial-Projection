@@ -23,8 +23,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Void, Void> {
-    private final int targetXYpixelSize;
-    private final int targetZpixelSize;
+//    private final int targetXYpixelSize;
+//    private final int targetZpixelSize;
     private final Path filePath;
     private final Context context;
     private ImgPlus<UnsignedShortType> sideViewImgPlus;
@@ -35,8 +35,8 @@ public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Vo
                                 Path filePath,
                                 Context context,
                                 MainView mainview) {
-        this.targetXYpixelSize = targetXYpixelSize;
-        this.targetZpixelSize = targetZpixelSize;
+//        this.targetXYpixelSize = targetXYpixelSize;
+//        this.targetZpixelSize = targetZpixelSize;
         this.filePath = filePath;
         this.context = context;
         this.mainview = mainview;
@@ -64,9 +64,7 @@ public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Vo
             ImgPlus<T> genericImgPlus = (ImgPlus<T>) img.getImgPlus();
             logService.info("Creating side view...");
             CreateSideView createSideView = new CreateSideView(context,
-                    genericImgPlus,
-                    targetXYpixelSize,
-                    targetZpixelSize);
+                    genericImgPlus);
             PropertyChangeListener listener = new PropertyChangeListener() {
                 @Override
                 public void propertyChange(PropertyChangeEvent evt) {
@@ -79,9 +77,12 @@ public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Vo
             Img<UnsignedShortType> sideViewImg = createSideView.process();
             sideViewImgPlus = new ImgPlus<>(sideViewImg);
             // Add meta data
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.X, "micron", targetXYpixelSize * 0.001), 0);
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Y, "micron", targetXYpixelSize * 0.001), 1);
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Z, "micron", targetZpixelSize * 0.001), 3);
+            int xDim = genericImgPlus.dimensionIndex(Axes.X);
+            double xyPixelSize = genericImgPlus.averageScale(xDim);
+            String unit = genericImgPlus.axis(xDim).unit();
+            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.X, unit, xyPixelSize), 0);
+            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Y, unit, xyPixelSize), 1);
+            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Z, unit, xyPixelSize), 3);
             sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.CHANNEL, "", 1.0), 2);
             // remove the original image from the memory
             genericImgPlus = null;
