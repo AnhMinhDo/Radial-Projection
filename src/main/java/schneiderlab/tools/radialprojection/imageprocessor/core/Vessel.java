@@ -539,6 +539,9 @@ public class Vessel {
     }
 
     private static ImagePlus croppedImage(ImagePlus imp, int start, int end){
+        System.out.println("start: " + start);
+        System.out.println("end: " + end);
+        System.out.println(" height: " + imp.getHeight());
         Roi updatedRoi = new Roi(start,0,end-start+1,imp.getHeight());
         imp.setRoi(updatedRoi);
         ImagePlus croppedImage = imp.crop();
