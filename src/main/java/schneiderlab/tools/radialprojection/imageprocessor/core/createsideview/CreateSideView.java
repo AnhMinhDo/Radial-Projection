@@ -208,8 +208,7 @@ public class CreateSideView <T extends RealType<T>>{
 ////        copyToChannel(rai1,outputImgPlus,0);
 ////        copyToChannel(rai2,outputImgPlus,1);
 //        setNewProgressValue((int)(8*(100/totalNumberOfSteps))); // update ProgressBar
-        //TODO: create side view using Reslice
-        // convert ImgPlus to ImagePlus
+        // perform create-side-view using reslice
         ConvertService convertService = context.getService(ConvertService.class);
         ImagePlus imagePlusInput = convertService.convert(imgPlusInput, ImagePlus.class);
         CreateOrthogonalView createOrthogonalView;
