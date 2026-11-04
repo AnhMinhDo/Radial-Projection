@@ -3,6 +3,8 @@ package schneiderlab.tools.radialprojection.imageprocessor.core.createsideview;
 import ij.IJ;
 import ij.ImagePlus;
 import ij.io.FileSaver;
+import ij.measure.Calibration;
+import ij.process.ImageConverter;
 import io.scif.formats.tiff.TiffSaver;
 import io.scif.services.DatasetIOService;
 import net.imagej.Dataset;
@@ -14,6 +16,7 @@ import net.imagej.ops.OpService;
 import net.imglib2.*;
 import net.imglib2.img.Img;
 import net.imglib2.img.array.ArrayImgFactory;
+import net.imglib2.img.display.imagej.ImageJFunctions;
 import net.imglib2.interpolation.randomaccess.NLinearInterpolatorFactory;
 import net.imglib2.realtransform.AffineTransform3D;
 import net.imglib2.realtransform.RealViews;
@@ -23,6 +26,7 @@ import net.imglib2.type.numeric.real.FloatType;
 import net.imglib2.view.IntervalView;
 import net.imglib2.view.Views;
 import org.scijava.Context;
+import org.scijava.convert.ConvertService;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -34,19 +38,17 @@ import static ij.IJ.debugMode;
 public class CreateSideView <T extends RealType<T>>{
     private final ImgPlus<T> imgPlusInput;
     private final Context context;
-    private final int targetXYpixelSize;
-    private final int targetZpixelSize;
+//    private final int targetXYpixelSize;
+//    private final int targetZpixelSize;
     private final OpService ops;
 
     public CreateSideView(Context context,
-                          ImgPlus<T> imgPlusInput,
-                          int targetXYpixelSize,
-                          int targetZpixelSize) {
+                          ImgPlus<T> imgPlusInput) {
 //        this.filePath = filePath;
         this.imgPlusInput = imgPlusInput;
         this.context = context;
-        this.targetXYpixelSize= targetXYpixelSize;
-        this.targetZpixelSize=targetZpixelSize;
+//        this.targetXYpixelSize= targetXYpixelSize;
+//        this.targetZpixelSize=targetZpixelSize;
         this.ops = context.service(OpService.class);
     }
 
@@ -78,7 +80,7 @@ public class CreateSideView <T extends RealType<T>>{
         long numChannels = hasChannels ? imgPlus.dimension(channelDim) : 1;
         setNewProgressValue((int)(2*(100/totalNumberOfSteps))); // update ProgressBar
         // container for post-processed channels
-        ArrayList<RandomAccessibleInterval<UnsignedShortType>> processedChannels = new ArrayList<>();
+//        ArrayList<RandomAccessibleInterval<UnsignedShortType>> processedChannels = new ArrayList<>();
         // debugging
         if (debugMode){
             for (int d = 0; d < imgPlus.numDimensions(); d++) {
@@ -107,76 +109,85 @@ public class CreateSideView <T extends RealType<T>>{
         setNewProgressValue((int)(4*(100/totalNumberOfSteps))); // update ProgressBar
         // Go through each channel and process
         setNewProgressValue((int)(5*(100/totalNumberOfSteps))); // update ProgressBar
-        for (int c = 0; c < numChannels; c++) {
-            RandomAccessibleInterval<FloatType> channelImg = hasChannels
-                    ? ops.convert().float32(Views.hyperSlice(imgPlus, channelDim, c))
-                    : ops.convert().float32(imgPlus);
-
-            if (debugMode){
-                // Get after-split-dimensions
-                long[] dims = new long[channelImg.numDimensions()];
-                channelImg.dimensions(dims);
-                IJ.log("dimension after split " +" "+ dims[0]+" " + dims[1]+" " + dims[2]);
-            }
-            // Get pixel size in microns unit (spacing)
-            double pixelSizeX = imgPlus.averageScale(xDim);
-            double pixelSizeY = imgPlus.averageScale(yDim);
-            double pixelSizeZ = imgPlus.averageScale(zDim);
-            if (debugMode) IJ.log("pixel size" +" "+ pixelSizeX+" " + pixelSizeY+" " + pixelSizeZ);
-            // targeted pixel size
-            double targetedSpacingX = targetXYpixelSize;
-            double targetedSpacingY = targetXYpixelSize;
-            double targetedSpacingZ = targetZpixelSize;
-            if (debugMode) IJ.log("targeted Spacing: " +" "+ targetedSpacingX +" "+ targetedSpacingY +" "+ targetedSpacingZ);
-            // Calculate the scaling factor for each dimension
-            double finalPixelsX = ((double)width * pixelSizeX * 1000) / targetedSpacingX;
-            double finalPixelsY = ((double)height * pixelSizeY * 1000) / targetedSpacingY;
-            double finalPixelsZ = ((double)depth * pixelSizeZ * 1000) / targetedSpacingZ;
-            if (debugMode) IJ.log("final Pixel size: " +" "+ finalPixelsX +" "+ finalPixelsY +" "+ finalPixelsZ);
-            // convert number of final pixels to long
-            long finalPixelsXlong = (long) finalPixelsX;
-            long finalPixelsYlong = (long) finalPixelsY;
-            long finalPixelsZlong = (long) finalPixelsZ;
-            //Convert scaling factor to long type
-            double scalingFactorX = finalPixelsX / width;
-            double scalingFactorY = finalPixelsY / height;
-            double scalingFactorZ = finalPixelsZ / depth;
-            if (debugMode)
-                IJ.log("Read and set dimension and scaling factor " + " " + scalingFactorX + " " + scalingFactorY + " " + scalingFactorZ);
-            // Extend the Image and Set up Interpolation
-            RealRandomAccessible<FloatType> interpolated = Views.interpolate(
-                    Views.extendZero(channelImg),
-                    new NLinearInterpolatorFactory<>());
-            // Create a Scaling Transform
-            AffineTransform3D transform = new AffineTransform3D();
-            transform.scale(scalingFactorX, scalingFactorY, scalingFactorZ);
-            if (debugMode) IJ.log("scaling transform completed");
-            // Apply the Scaling to the Image
-            RealRandomAccessible<FloatType> scaled = RealViews.affine(interpolated, transform);
-            // Rasterize (Sample) Back to a Discrete Grid
-            IntervalView<FloatType> resampled = Views.interval(
-                    Views.raster(scaled),
-                    new FinalInterval(finalPixelsXlong, finalPixelsYlong, finalPixelsZlong)
-            );
-            if (debugMode) IJ.log("resize completed");
-            // check if width is greater than height, switch
-            RandomAccessibleInterval<FloatType> resampledPermuted;
-            if(width > height){
-                RandomAccessibleInterval<FloatType> swapped = Views.permute(resampled, 0, 1);
-                RandomAccessibleInterval<FloatType> inverted = Views.invertAxis(swapped,1);
-                resampledPermuted = Views.permute(inverted, 1, 2);
-            } else {
-                // Then swap axes 0 and 2 (X and Z)
-                resampledPermuted = Views.permute(resampled, 1, 2);
-            }
-
-            if (debugMode) IJ.log("swap axes finished");
-            // convert back to UnsignedShortType
-            RandomAccessibleInterval<UnsignedShortType> uint16ResampledPermuted = ops.convert().uint16(resampledPermuted);
-            // add the post process image to array
-            processedChannels.add(uint16ResampledPermuted);
-            if (debugMode) IJ.log("Processed channel: " + c);
-        }
+        //
+        ImgPlus<UnsignedShortType> outputImgPlus = null;
+//        for (int c = 0; c < numChannels; c++) {
+////            RandomAccessibleInterval<FloatType> channelImg = hasChannels
+////                    ? ops.convert().float32(Views.hyperSlice(imgPlus, channelDim, c))
+////                    : ops.convert().float32(imgPlus);
+//            RandomAccessibleInterval<T> channelImg = Views.hyperSlice(imgPlus, channelDim, c);
+//            if (debugMode){
+//                // Get after-split-dimensions
+//                long[] dims = new long[channelImg.numDimensions()];
+//                channelImg.dimensions(dims);
+//                IJ.log("dimension after split " +" "+ dims[0]+" " + dims[1]+" " + dims[2]);
+//            }
+//            // Get pixel size in microns unit (spacing)
+//            double pixelSizeX = imgPlus.averageScale(xDim);
+//            double pixelSizeY = imgPlus.averageScale(yDim);
+//            double pixelSizeZ = imgPlus.averageScale(zDim);
+//            if (debugMode) IJ.log("pixel size" +" "+ pixelSizeX+" " + pixelSizeY+" " + pixelSizeZ);
+//            // targeted pixel size
+//            double targetedSpacingX = targetXYpixelSize;
+//            double targetedSpacingY = targetXYpixelSize;
+//            double targetedSpacingZ = targetZpixelSize;
+//            if (debugMode) IJ.log("targeted Spacing: " +" "+ targetedSpacingX +" "+ targetedSpacingY +" "+ targetedSpacingZ);
+//            // Calculate the scaling factor for each dimension
+//            double finalPixelsX = ((double)width * pixelSizeX * 1000) / targetedSpacingX;
+//            double finalPixelsY = ((double)height * pixelSizeY * 1000) / targetedSpacingY;
+//            double finalPixelsZ = ((double)depth * pixelSizeZ * 1000) / targetedSpacingZ;
+//            if (debugMode) IJ.log("final Pixel size: " +" "+ finalPixelsX +" "+ finalPixelsY +" "+ finalPixelsZ);
+//            // convert number of final pixels to long
+//            long finalPixelsXlong = (long) finalPixelsX;
+//            long finalPixelsYlong = (long) finalPixelsY;
+//            long finalPixelsZlong = (long) finalPixelsZ;
+//            //Convert scaling factor to long type
+//            double scalingFactorX = finalPixelsX / width;
+//            double scalingFactorY = finalPixelsY / height;
+//            double scalingFactorZ = finalPixelsZ / depth;
+//            if (debugMode)
+//                IJ.log("Read and set dimension and scaling factor " + " " + scalingFactorX + " " + scalingFactorY + " " + scalingFactorZ);
+//            // Extend the Image and Set up Interpolation
+//            RealRandomAccessible<T> interpolated = Views.interpolate(
+//                    Views.extendZero(channelImg),
+//                    new NLinearInterpolatorFactory<>());
+//            // Create a Scaling Transform
+//            AffineTransform3D transform = new AffineTransform3D();
+//            transform.scale(scalingFactorX, scalingFactorY, scalingFactorZ);
+//            if (debugMode) IJ.log("scaling transform completed");
+//            // Apply the Scaling to the Image
+//            RealRandomAccessible<T> scaled = RealViews.affine(interpolated, transform);
+//            // Rasterize (Sample) Back to a Discrete Grid
+//            IntervalView<T> resampled = Views.interval(
+//                    Views.raster(scaled),
+//                    new FinalInterval(finalPixelsXlong, finalPixelsYlong, finalPixelsZlong)
+//            );
+//            if (debugMode) IJ.log("resize completed");
+//            // check if width is greater than height, switch
+//            RandomAccessibleInterval<T> resampledPermuted;
+//            if(width > height){
+//                RandomAccessibleInterval<T> swapped = Views.permute(resampled, 0, 1);
+//                RandomAccessibleInterval<T> inverted = Views.invertAxis(swapped,1);
+//                resampledPermuted = Views.permute(inverted, 1, 2);
+//            } else {
+//                // Then swap axes 0 and 2 (X and Z)
+//                resampledPermuted = Views.permute(resampled, 1, 2);
+//            }
+//
+//            if (debugMode) IJ.log("swap axes finished");
+//            // convert back to UnsignedShortType
+//            RandomAccessibleInterval<UnsignedShortType> uint16ResampledPermuted = ops.convert().uint16(resampledPermuted);
+//            // initialize the output image
+//            if(outputImgPlus == null){
+//                // create new imgplus for output
+//                outputImgPlus = createImgPlusFrom3DChannels(uint16ResampledPermuted);
+//            }
+//            // write to output
+//            copyToChannel(uint16ResampledPermuted,outputImgPlus,c);
+//            // add the post process image to array
+////            processedChannels.add(uint16ResampledPermuted);
+//            if (debugMode) IJ.log("Processed channel: " + c);
+//        }
         // show result
 //        for(RandomAccessibleInterval<UnsignedShortType> result : processedChannels){
 //            ImageJFunctions.show(result);
@@ -188,24 +199,88 @@ public class CreateSideView <T extends RealType<T>>{
 //        String outputString = parentDir + File.separator + fileNameWithoutExtension + "_sideview.tif";
 //        Path newOutputFilePath = Paths.get(outputString);
         // the 2 channels
-        RandomAccessibleInterval<UnsignedShortType> rai1 = processedChannels.get(0);
-        RandomAccessibleInterval<UnsignedShortType> rai2 = processedChannels.get(1);
-        setNewProgressValue((int)(6*(100/totalNumberOfSteps))); // update ProgressBar
-        // create new imgplus for output
-        ImgPlus<UnsignedShortType> outputImgPlus = createImgPlusFrom3DChannels(rai1, rai2);
-        setNewProgressValue((int)(7*(100/totalNumberOfSteps))); // update ProgressBar
-        // add the channels to empty
-        copyToChannel(rai1,outputImgPlus,0);
-        copyToChannel(rai2,outputImgPlus,1);
-
-        setNewProgressValue((int)(8*(100/totalNumberOfSteps))); // update ProgressBar
-
+//        RandomAccessibleInterval<UnsignedShortType> rai1 = processedChannels.get(0);
+//        RandomAccessibleInterval<UnsignedShortType> rai2 = processedChannels.get(1);
+//        setNewProgressValue((int)(6*(100/totalNumberOfSteps))); // update ProgressBar
+//
+//        setNewProgressValue((int)(7*(100/totalNumberOfSteps))); // update ProgressBar
+//        // add the channels to empty
+////        copyToChannel(rai1,outputImgPlus,0);
+////        copyToChannel(rai2,outputImgPlus,1);
+//        setNewProgressValue((int)(8*(100/totalNumberOfSteps))); // update ProgressBar
+        //TODO: create side view using Reslice
+        // convert ImgPlus to ImagePlus
+        ConvertService convertService = context.getService(ConvertService.class);
+        ImagePlus imagePlusInput = convertService.convert(imgPlusInput, ImagePlus.class);
+        CreateOrthogonalView createOrthogonalView;
+        if(imagePlusInput.getWidth() < imagePlusInput.getHeight()){
+            createOrthogonalView = new CreateOrthogonalView(StartAt.TOP,imagePlusInput);
+        } else {
+            createOrthogonalView = new CreateOrthogonalView(StartAt.LEFT,imagePlusInput);
+        }
+        ImagePlus sideView = createOrthogonalView.getOrthogonalView();
+        imagePlusInput=null;
+        System.gc();
+        outputImgPlus = imagePlusToUnsignedShortType(sideView);
         return outputImgPlus;
     }
 
+    private static ImgPlus<UnsignedShortType> imagePlusToUnsignedShortType(ImagePlus imp){
+        // convert to gray16 type
+        if (imp.getType() != ImagePlus.GRAY16) {
+            ImageConverter converter = new ImageConverter(imp);
+            converter.convertToGray16();
+        }
+        // 2. Wrap ImagePlus to Img<UnsignedShortType>
+        // Note: ImageJFunctions.wrapShort(imp) returns an Img<UnsignedShortType>
+        Img<UnsignedShortType> img = ImageJFunctions.wrapShort(imp);
+
+        // 3. Define dimension axes (X, Y, C, Z, T based on ImagePlus dimensions)
+        int nDims = img.numDimensions();
+        AxisType[] axes = new AxisType[nDims];
+        double[] calibration = new double[nDims];
+
+        // Standard 2D or 3D/4D/5D mapping
+        axes[0] = Axes.X;
+        calibration[0] = imp.getCalibration().pixelWidth;
+
+        axes[1] = Axes.Y;
+        calibration[1] = imp.getCalibration().pixelHeight;
+
+        int axisIdx = 2;
+        if (imp.getNChannels() > 1 && axisIdx < nDims) {
+            axes[axisIdx] = Axes.CHANNEL;
+            calibration[axisIdx] = 1.0;
+            axisIdx++;
+        }
+        if (imp.getNSlices() > 1 && axisIdx < nDims) {
+            axes[axisIdx] = Axes.Z;
+            calibration[axisIdx] = imp.getCalibration().pixelDepth;
+            axisIdx++;
+        }
+        if (imp.getNFrames() > 1 && axisIdx < nDims) {
+            axes[axisIdx] = Axes.TIME;
+            calibration[axisIdx] = imp.getCalibration().frameInterval;
+            axisIdx++;
+        }
+
+        // 4. Construct the ImgPlus with metadata
+        ImgPlus<UnsignedShortType> imgPlus = new ImgPlus<>(
+                img,
+                imp.getTitle(),
+                axes,
+                calibration
+        );
+
+        // Set unit for spatial dimensions
+        imgPlus.axis(0).setUnit(imp.getCalibration().getUnit());
+        imgPlus.axis(1).setUnit(imp.getCalibration().getUnit());
+
+        return imgPlus;
+    }
+
     private static ImgPlus<UnsignedShortType>
-    createImgPlusFrom3DChannels (RandomAccessibleInterval<UnsignedShortType> channel1,
-                                 RandomAccessibleInterval<UnsignedShortType> channel2){
+    createImgPlusFrom3DChannels (RandomAccessibleInterval<UnsignedShortType> channel1){
         // Assign axis types
         AxisType[] axisTypes = new AxisType[] {
                 Axes.X, Axes.Y,  Axes.CHANNEL, Axes.Z
@@ -213,7 +288,7 @@ public class CreateSideView <T extends RealType<T>>{
         long x = channel1.dimension(0);
         long y = channel1.dimension(1);
         long z = channel1.dimension(2);
-        long c = 2;
+        long c = 2; // TODO: the number of channels should not be a hard coded number, no flexibility for future extension
         long[] dims = new long[] { x, y, c, z};
         Img<UnsignedShortType> img = new ArrayImgFactory<>(new UnsignedShortType()).create(dims);
         ImgPlus<UnsignedShortType> imgPlus = new ImgPlus<>(img);
@@ -241,7 +316,6 @@ public class CreateSideView <T extends RealType<T>>{
         imgPlus.setChannelMinimum(channelPosition, minMax[0]);
         imgPlus.setChannelMaximum(channelPosition, minMax[1]);
     }
-
 
     // Helper method to get min/max values
     private static double[] getMinMax(RandomAccessibleInterval<UnsignedShortType> image) {
