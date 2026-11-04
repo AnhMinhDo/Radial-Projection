@@ -88,9 +88,7 @@ public class BatchStartWorker<T extends RealType<T>> extends SwingWorker<Void, V
                 IJ.log("Creating side view...");
                 IJ.log("add file path to the global state model");
                 CreateSideView createSideView = new CreateSideView(context,
-                        genericImgPlus,
-                        targetXYpixelSize,
-                        targetZpixelSize);
+                        genericImgPlus);
                 Img<UnsignedShortType> sideViewImg = createSideView.process();
                 sideViewImgPlus = new ImgPlus<>(sideViewImg);
                 // Add meta data
