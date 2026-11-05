@@ -74,17 +74,7 @@ public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Vo
                 }
             };
             createSideView.addPropertyChangeListener(listener);
-            Img<UnsignedShortType> sideViewImg = createSideView.process();
-            sideViewImgPlus = new ImgPlus<>(sideViewImg);
-            // Add meta data
-            int xDim = genericImgPlus.dimensionIndex(Axes.X);
-            double xyPixelSize = genericImgPlus.averageScale(xDim);
-            String unit = genericImgPlus.axis(xDim).unit();
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.X, unit, xyPixelSize), 0);
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Y, unit, xyPixelSize), 1);
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.Z, unit, xyPixelSize), 3);
-            sideViewImgPlus.setAxis(new DefaultLinearAxis(Axes.CHANNEL, "", 1.0), 2);
-            // remove the original image from the memory
+            sideViewImgPlus = createSideView.process();
             genericImgPlus = null;
             System.gc();
         } catch (IOException e){
