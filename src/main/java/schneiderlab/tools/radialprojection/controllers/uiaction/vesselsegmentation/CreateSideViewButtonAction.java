@@ -6,6 +6,7 @@ import net.imglib2.img.display.imagej.ImageJFunctions;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
 import org.scijava.Context;
 import org.scijava.log.LogService;
+import org.scijava.ui.UIService;
 import schneiderlab.tools.radialprojection.controllers.workers.CreateSideViewWorker;
 import schneiderlab.tools.radialprojection.imageprocessor.core.ImageData;
 import schneiderlab.tools.radialprojection.models.radialprojection.VesselsSegmentationModel;
@@ -23,6 +24,7 @@ public class CreateSideViewButtonAction implements ActionListener {
     private final VesselsSegmentationModel vesselsSegmentationModel;
     private final Context context;
     private final LogService logService;
+    private final UIService uiService;
 
     public CreateSideViewButtonAction(MainView mainView,
                                       VesselsSegmentationModel vesselsSegmentationModel,
@@ -31,6 +33,7 @@ public class CreateSideViewButtonAction implements ActionListener {
         this.vesselsSegmentationModel = vesselsSegmentationModel;
         this.context=context;
         this.logService=context.getService(LogService.class);
+        this.uiService=context.getService(UIService.class);
     }
 
     @Override
@@ -75,13 +78,13 @@ public class CreateSideViewButtonAction implements ActionListener {
                     propChangeEvent.getNewValue() == SwingWorker.StateValue.DONE) {
                 vesselsSegmentationModel.setSideView(createSideViewWorker.getSideViewImgPlus());
                 vesselsSegmentationModel.getImageData().setSideView(createSideViewWorker.getSideViewImgPlus());
+                uiService.show(createSideViewWorker.getSideViewImgPlus());
                 ImagePlus sideViewDisplay = ImageJFunctions.wrapUnsignedShort(vesselsSegmentationModel.getImageData().getSideView(), "Side View");
                 sideViewDisplay.getProcessor().resetMinAndMax();
                 vesselsSegmentationModel.setSideViewDisplay(sideViewDisplay);
                 mainView.getTextField2StatusVesselSegmentation().setText("Side View Created");
                 mainView.getButtonProjAndSmooth().setEnabled(true);
                 mainView.getTextFieldCurrentFileSegmentation().setText(vesselsSegmentationModel.getFilePath().getFileName().toString());
-                sideViewDisplay.show();
             }
         });
         createSideViewWorker.execute();
