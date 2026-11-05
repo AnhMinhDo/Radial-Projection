@@ -6,6 +6,7 @@ import ij.gui.Overlay;
 import net.imagej.ImgPlus;
 import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
+import org.scijava.display.Display;
 import schneiderlab.tools.radialprojection.imageprocessor.core.ImageData;
 import schneiderlab.tools.radialprojection.imageprocessor.core.Vessel;
 import schneiderlab.tools.radialprojection.imageprocessor.core.utils.RadialProjectionUtils;
@@ -36,7 +37,7 @@ public class VesselsSegmentationModel {
     // output from the vessel Segmentation step
     // output-create side view
     private ImgPlus<UnsignedShortType> sideView;
-    private ImagePlus sideViewDisplay;
+    private Display<UnsignedShortType> sideViewDisplay;
     private RandomAccessibleInterval<UnsignedShortType> lignin;
     private ImagePlus ligninImagePlus;
     private RandomAccessibleInterval<UnsignedShortType> cellulose;
@@ -123,11 +124,11 @@ public class VesselsSegmentationModel {
         this.sideView = sideView;
     }
 
-    public ImagePlus getSideViewDisplay() {
+    public Display<UnsignedShortType> getSideViewDisplay() {
         return sideViewDisplay;
     }
 
-    public void setSideViewDisplay(ImagePlus sideViewDisplay) {
+    public void setSideViewDisplay(Display<UnsignedShortType> sideViewDisplay) {
         this.sideViewDisplay = sideViewDisplay;
     }
 
