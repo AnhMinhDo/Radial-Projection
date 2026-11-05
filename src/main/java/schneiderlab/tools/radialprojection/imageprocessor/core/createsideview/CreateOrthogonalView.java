@@ -52,7 +52,7 @@ public class CreateOrthogonalView {
         this.imp = imp;
         this.startAt = startAt.toString();
         Calibration cal = imp.getCalibration();
-        this.outputZSpacing = cal.pixelWidth;
+        this.outputZSpacing = 1;
         this.inputZSpacing = cal.pixelDepth;
         this.rgb = false;
         notFloat= imp.getBitDepth()!=ImagePlus.GRAY32;
@@ -66,7 +66,8 @@ public class CreateOrthogonalView {
         ImagePlus imp2;
         Roi roi = imp.getRoi();
         int roiType = roi!=null?roi.getType():0;
-        Calibration origCal = imp.getCalibration();
+        // 1. Clone the original calibration so we never mutate the input image
+        Calibration origCal = imp.getCalibration().copy();
         boolean globalCalibration = false;
         if (nointerpolate) {// temporarily clear spatial calibration
             globalCalibration = imp.getGlobalCalibration()!=null;
@@ -110,8 +111,9 @@ public class CreateOrthogonalView {
             vertical = (l.x2-l.x1)==0;
         }
         if (imp2==null) return null;
-        imp2.setCalibration(imp.getCalibration());
-        Calibration cal = imp2.getCalibration();
+        // 2. Work on a fresh copy of origCal and explicitly preserve the unit
+        Calibration cal = origCal.copy();
+        String unit = origCal.getUnit();
         if (horizontal) {
             cal.pixelWidth = origCal.pixelWidth;
             cal.pixelHeight = origCal.pixelDepth/zSpacing;
@@ -138,6 +140,11 @@ public class CreateOrthogonalView {
             cal.pixelWidth = cal.pixelHeight;
             cal.pixelHeight = tmp;
         }
+        // 3. Explicitly set X, Y, and Z units so nothing defaults back to "pixel"
+        cal.setUnit(unit);
+        cal.setYUnit(unit);
+        cal.setZUnit(unit);
+        imp2.setCalibration(cal);
         return imp2;
     }
 
@@ -154,6 +161,7 @@ public class CreateOrthogonalView {
         int height = imp.getHeight();
         ImagePlus imp2 = null;
         ImageStack stack2 = null;
+        Calibration reslicedCal = null; // Hold the resliced calibration
         Roi roi = imp.getRoi();
         for (int t=1; t<=frames; t++) {
             for (int c=1; c<=channels; c++) {
@@ -163,11 +171,12 @@ public class CreateOrthogonalView {
                     tmp1Stack.addSlice(null, imp.getProcessor());
                 }
                 ImagePlus tmp1 = new ImagePlus("tmp", tmp1Stack);
-                tmp1.setCalibration(imp.getCalibration());
+                tmp1.setCalibration(imp.getCalibration().copy());
                 tmp1.setRoi(roi);
                 ImagePlus tmp2 = reslice(tmp1);
                 int slices2 = tmp2.getStackSize();
                 if (imp2==null) {
+                    reslicedCal = tmp2.getCalibration().copy();
                     imp2 = tmp2.createHyperStack("Reslice of "+imp.getTitle(), channels, slices2, frames, tmp2.getBitDepth());
                     stack2 = imp2.getStack();
                 }
@@ -183,6 +192,10 @@ public class CreateOrthogonalView {
         if (channels>1 && imp.isComposite()) {
             imp2 = new CompositeImage(imp2, ((CompositeImage)imp).getMode());
             ((CompositeImage)imp2).copyLuts(imp);
+        }
+        // Apply calibration AFTER CompositeImage creation so it cannot be lost
+        if (imp2 != null && reslicedCal != null) {
+            imp2.setCalibration(reslicedCal);
         }
         return imp2;
     }
