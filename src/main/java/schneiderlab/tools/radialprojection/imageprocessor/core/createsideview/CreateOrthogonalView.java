@@ -52,7 +52,7 @@ public class CreateOrthogonalView {
         this.imp = imp;
         this.startAt = startAt.toString();
         Calibration cal = imp.getCalibration();
-        this.outputZSpacing = 1;
+        this.outputZSpacing = 1; // important: this ensures the z pixel is interpolated to be the same as xy pixel
         this.inputZSpacing = cal.pixelDepth;
         this.rgb = false;
         notFloat= imp.getBitDepth()!=ImagePlus.GRAY32;
