@@ -5,12 +5,14 @@ import ij.ImagePlus;
 import ij.io.FileSaver;
 import ij.measure.Calibration;
 import ij.process.ImageConverter;
+import ij.process.StackConverter;
 import io.scif.formats.tiff.TiffSaver;
 import io.scif.services.DatasetIOService;
 import net.imagej.Dataset;
 import net.imagej.ImgPlus;
 import net.imagej.axis.Axes;
 import net.imagej.axis.AxisType;
+import net.imagej.axis.CalibratedAxis;
 import net.imagej.axis.DefaultLinearAxis;
 import net.imagej.ops.OpService;
 import net.imglib2.*;
@@ -70,7 +72,7 @@ public class CreateSideView <T extends RealType<T>>{
         this.pcs.removePropertyChangeListener(listener);
     }
 
-    public Img<UnsignedShortType> process() {
+    public ImgPlus<UnsignedShortType> process() {
         setNewProgressValue((int)(1*(100/totalNumberOfSteps))); // update ProgressBar
         ImgPlus<T> imgPlus = this.imgPlusInput;
 
@@ -218,62 +220,51 @@ public class CreateSideView <T extends RealType<T>>{
             createOrthogonalView = new CreateOrthogonalView(StartAt.LEFT,imagePlusInput);
         }
         ImagePlus sideView = createOrthogonalView.getOrthogonalView();
+        StackConverter stackConverter = new StackConverter(sideView);
+        stackConverter.convertToGray16();
         imagePlusInput=null;
         System.gc();
-        outputImgPlus = imagePlusToUnsignedShortType(sideView);
+        Dataset ds = convertService.convert(sideView, Dataset.class);
+        outputImgPlus = (ImgPlus<UnsignedShortType>) ds.getImgPlus();
         return outputImgPlus;
     }
 
     private static ImgPlus<UnsignedShortType> imagePlusToUnsignedShortType(ImagePlus imp){
+        // 1. Capture Calibration FIRST before any bit-depth conversion can alter it
+        Calibration cal = imp.getCalibration().copy();
+        String title = imp.getTitle();
+        String spatialUnit = cal.getUnit();
         // convert to gray16 type
         if (imp.getType() != ImagePlus.GRAY16) {
-            ImageConverter converter = new ImageConverter(imp);
-            converter.convertToGray16();
+            if (imp.getStackSize() > 1) {
+                new StackConverter(imp).convertToGray16();
+            } else {
+                new ImageConverter(imp).convertToGray16();
+            }
         }
-        // 2. Wrap ImagePlus to Img<UnsignedShortType>
-        // Note: ImageJFunctions.wrapShort(imp) returns an Img<UnsignedShortType>
+        // 3. Wrap ImagePlus to Img<UnsignedShortType>
         Img<UnsignedShortType> img = ImageJFunctions.wrapShort(imp);
 
-        // 3. Define dimension axes (X, Y, C, Z, T based on ImagePlus dimensions)
+        // 4. Explicitly build CalibratedAxis objects (AxisType + Unit + Scale in one step)
         int nDims = img.numDimensions();
-        AxisType[] axes = new AxisType[nDims];
-        double[] calibration = new double[nDims];
+        CalibratedAxis[] axes = new CalibratedAxis[nDims];
 
-        // Standard 2D or 3D/4D/5D mapping
-        axes[0] = Axes.X;
-        calibration[0] = imp.getCalibration().pixelWidth;
-
-        axes[1] = Axes.Y;
-        calibration[1] = imp.getCalibration().pixelHeight;
+        axes[0] = new DefaultLinearAxis(Axes.X, spatialUnit, cal.pixelWidth);
+        axes[1] = new DefaultLinearAxis(Axes.Y, spatialUnit, cal.pixelHeight);
 
         int axisIdx = 2;
         if (imp.getNChannels() > 1 && axisIdx < nDims) {
-            axes[axisIdx] = Axes.CHANNEL;
-            calibration[axisIdx] = 1.0;
-            axisIdx++;
+            axes[axisIdx++] = new DefaultLinearAxis(Axes.CHANNEL, "", 1.0);
         }
         if (imp.getNSlices() > 1 && axisIdx < nDims) {
-            axes[axisIdx] = Axes.Z;
-            calibration[axisIdx] = imp.getCalibration().pixelDepth;
-            axisIdx++;
+            axes[axisIdx++] = new DefaultLinearAxis(Axes.Z, spatialUnit, cal.pixelDepth);
         }
         if (imp.getNFrames() > 1 && axisIdx < nDims) {
-            axes[axisIdx] = Axes.TIME;
-            calibration[axisIdx] = imp.getCalibration().frameInterval;
-            axisIdx++;
+            axes[axisIdx++] = new DefaultLinearAxis(Axes.TIME, cal.getTimeUnit(), cal.frameInterval);
         }
 
-        // 4. Construct the ImgPlus with metadata
-        ImgPlus<UnsignedShortType> imgPlus = new ImgPlus<>(
-                img,
-                imp.getTitle(),
-                axes,
-                calibration
-        );
-
-        // Set unit for spatial dimensions
-        imgPlus.axis(0).setUnit(imp.getCalibration().getUnit());
-        imgPlus.axis(1).setUnit(imp.getCalibration().getUnit());
+        // 5. Construct ImgPlus with explicit CalibratedAxis array
+        ImgPlus<UnsignedShortType> imgPlus = new ImgPlus<>(img, title, axes);
 
         return imgPlus;
     }
