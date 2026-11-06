@@ -3,7 +3,9 @@ package schneiderlab.tools.radialprojection.controllers.workers;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.io.FileSaver;
+import ij.measure.Calibration;
 import io.scif.services.DatasetIOService;
+import net.imagej.Dataset;
 import net.imagej.DatasetService;
 import net.imagej.ImgPlus;
 import net.imagej.axis.*;
@@ -58,9 +60,20 @@ public class SaveImageSegmentationWorker extends SwingWorker<Void, Void> {
         int width = vesselsSegmentationModel.getImageData().getHybridStackSmoothedWidth();
         int height = vesselsSegmentationModel.getImageData().getHybridStackSmoothedHeight();
         int slices = vesselsSegmentationModel.getImageData().getHybridStackSmoothedSlicesNumber();
-        double scaleX = (double) ((int) mainview.getSpinnerXYPixelSizeCreateSideView().getValue()) /1000;
-        double scaleY = (double) ((int) mainview.getSpinnerXYPixelSizeCreateSideView().getValue()) /1000;
-        double scaleZ = (double) ((int) mainview.getSpinnerZPixelSizeCreateSideView().getValue()) /1000;
+        // 1. Find dimension indices for X, Y, and Z
+        ImgPlus<UnsignedShortType> orthogonalView = vesselsSegmentationModel.getSideView();
+        int xDim = orthogonalView.dimensionIndex(Axes.X);
+        int yDim = orthogonalView.dimensionIndex(Axes.Y);
+        int zDim = orthogonalView.dimensionIndex(Axes.Z);
+
+        // 2. Query the pixel size (scale) for each dimension
+        double scaleX = (xDim >= 0) ? orthogonalView.averageScale(xDim) : Double.NaN;
+        double scaleY = (yDim >= 0) ? orthogonalView.averageScale(yDim) : Double.NaN;
+        double scaleZ = (zDim >= 0) ? orthogonalView.averageScale(zDim) : Double.NaN;
+        String unit = orthogonalView.axis(xDim).unit();
+//        double scaleX = (double) ((int) mainview.getSpinnerXYPixelSizeCreateSideView().getValue()) /1000;
+//        double scaleY = (double) ((int) mainview.getSpinnerXYPixelSizeCreateSideView().getValue()) /1000;
+//        double scaleZ = (double) ((int) mainview.getSpinnerZPixelSizeCreateSideView().getValue()) /1000;
 //        Path outputParentDir = Paths.get(mainview.getTextFieldOutputPath().getText());
 //        if(outputParentDir.toAbsolutePath().toString().isEmpty()){
 //            outputParentDir = vesselsSegmentationModel.getImageData().getImagePath().getParent();
@@ -79,17 +92,21 @@ public class SaveImageSegmentationWorker extends SwingWorker<Void, Void> {
                 noOfChannels,
                 slices,scaleZ,
                 1,
-                "microns");
+                unit);
         copyImgPlusToChannel(ligninStackNonSmoothed,merge,0);
         copyImgPlusToChannel(celluloseStackNonSmoothed,merge,1);
         copyImgPlusToChannel(hybridStackNonSmoothed,merge,2);
-        copyByteProcessorToChannel(
-                edgeAndCentroidMaskStack,
-                merge,3);
+        copyByteProcessorToChannel(edgeAndCentroidMaskStack, merge,3);
+
 //        Dataset ds = datasetService.create(merge);
 //        datasetIOService.save(ds,completeOutPutPath.toAbsolutePath().toString());
         ImagePlus mergeImagePlus= ImageJFunctions.wrapUnsignedShort(merge, merge.getName());
         mergeImagePlus.getProcessor().resetMinAndMax();
+        Calibration cal = mergeImagePlus.getCalibration();
+        cal.setUnit(unit);
+        cal.pixelWidth=scaleX;
+        cal.pixelHeight=scaleY;
+        cal.pixelDepth=scaleZ;
         FileSaver mergeImagePlusSaver = new FileSaver(mergeImagePlus);
         mergeImagePlusSaver.saveAsTiff(completeOutPutPath.toAbsolutePath().toString());
         logService.info("Saving SideView Complete");
