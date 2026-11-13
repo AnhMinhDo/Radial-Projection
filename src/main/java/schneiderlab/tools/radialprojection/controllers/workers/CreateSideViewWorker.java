@@ -23,20 +23,14 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Void, Void> {
-//    private final int targetXYpixelSize;
-//    private final int targetZpixelSize;
     private final Path filePath;
     private final Context context;
     private ImgPlus<UnsignedShortType> sideViewImgPlus;
     private MainView mainview;
 
-    public CreateSideViewWorker(int targetXYpixelSize,
-                                int targetZpixelSize,
-                                Path filePath,
+    public CreateSideViewWorker(Path filePath,
                                 Context context,
                                 MainView mainview) {
-//        this.targetXYpixelSize = targetXYpixelSize;
-//        this.targetZpixelSize = targetZpixelSize;
         this.filePath = filePath;
         this.context = context;
         this.mainview = mainview;
@@ -54,10 +48,6 @@ public class CreateSideViewWorker <T extends RealType<T>> extends SwingWorker<Vo
         LogService logService = context.getService(LogService.class);
         // Get DatasetService and UIService from context
         try {
-            // load the image
-//            ImagePlus rawInputStack = IJ.openImage(filePath.toString());
-//            // perform MIP on stack
-
             logService.info("importing image to create side view ....");
             Dataset img = ioService.open(filePath.toString());
             logService.info("image is imported successfully");

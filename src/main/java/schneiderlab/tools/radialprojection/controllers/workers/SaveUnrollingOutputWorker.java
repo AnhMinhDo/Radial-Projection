@@ -3,6 +3,7 @@ package schneiderlab.tools.radialprojection.controllers.workers;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.io.FileSaver;
+import ij.measure.Calibration;
 import ij.process.ByteProcessor;
 import ij.process.ShortProcessor;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
@@ -26,6 +27,8 @@ public class SaveUnrollingOutputWorker extends SwingWorker<Void, Void> {
     protected Void doInBackground() throws Exception {
         List<Vessel> vesselList = imageData.getVesselList();
         Path dirPath = imageData.getImageOutputPath();
+        double xyPixelSize = imageData.getXyPixelSize();
+        String unit = imageData.getUnit();
         int index = 0;
         for (Vessel vessel : vesselList){
             index+=1;
@@ -44,6 +47,10 @@ public class SaveUnrollingOutputWorker extends SwingWorker<Void, Void> {
             }
             imageStack.addSlice(shortProcessor);
             ImagePlus imagePlus = new ImagePlus("Unrolled_Vessel_"+index,imageStack);
+            Calibration cal2 = imagePlus.getCalibration();
+            cal2.setUnit(unit);
+            cal2.pixelWidth = xyPixelSize;
+            cal2.pixelHeight = xyPixelSize;
             FileSaver radialProjectionHybridSaver = new FileSaver(imagePlus);
             radialProjectionHybridSaver.saveAsTiff(dirPath.resolve("_Unrolled_Vessel_"+index).toString());
         }

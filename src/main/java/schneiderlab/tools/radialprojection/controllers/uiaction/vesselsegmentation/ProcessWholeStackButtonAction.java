@@ -39,7 +39,7 @@ public class ProcessWholeStackButtonAction implements ActionListener {
                 (double)mainView.getSpinnerInnerVesselRadius().getValue(),
                 vesselsSegmentationModel.getCoordinatesBatch(),
                 vesselsSegmentationModel.getSliceIndexForTuning(),
-                (int)mainView.getSpinnerXYPixelSizeCreateSideView().getValue()
+                (int)vesselsSegmentationModel.getImageData().getXyPixelSize()*1000
         );
         batchSegmentationWorker.addPropertyChangeListener(new PropertyChangeListener() {
             @Override

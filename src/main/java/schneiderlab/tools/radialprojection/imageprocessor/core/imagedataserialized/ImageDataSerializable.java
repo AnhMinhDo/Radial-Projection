@@ -20,8 +20,8 @@ public class ImageDataSerializable implements Serializable {
     private int hybridStackSmoothedHeight;
     private int hybridStackSmoothedNumberOfSlice;
     // parameters
-    private int xyPixelSize;
-    private int zPixelSize;
+    private double xyPixelSize;
+    private double zPixelSize;
     private int analysisWindow;
     private double smoothingSigma;
     private int sliceIndexForTuning;
@@ -95,19 +95,19 @@ public class ImageDataSerializable implements Serializable {
         this.hybridFirstSlicePath = hybridFirstSlicePath;
     }
 
-    public int getXyPixelSize() {
+    public double getXyPixelSize() {
         return xyPixelSize;
     }
 
-    public void setXyPixelSize(int xyPixelSize) {
+    public void setXyPixelSize(double xyPixelSize) {
         this.xyPixelSize = xyPixelSize;
     }
 
-    public int getzPixelSize() {
+    public double getzPixelSize() {
         return zPixelSize;
     }
 
-    public void setzPixelSize(int zPixelSize) {
+    public void setzPixelSize(double zPixelSize) {
         this.zPixelSize = zPixelSize;
     }
 

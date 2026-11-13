@@ -88,7 +88,7 @@ public class BatchAnalysisWorker extends SwingWorker<Void, Void> {
                 ImagePlus croppedImagePlus = hybridImp.crop();
                 int numberOfRandomLineScan = vesselSerializable.getNoOfRandomLineScan();
                 int lineScanLengthInMicroMeter = (int) vesselSerializable.getLengthOfLineScan(); // TODO: trace back to check if the input is micrometer or nanometer
-                int pixelSizeInNm = imageDataSerializable.getXyPixelSize();
+                int pixelSizeInNm = (int)imageDataSerializable.getXyPixelSize()*1000;
                 BandAndGapMeasurementByRandomScan bagmbrs = new BandAndGapMeasurementByRandomScan(
                         (ShortProcessor) croppedImagePlus.getProcessor(),
                         numberOfRandomLineScan,
