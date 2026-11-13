@@ -34,9 +34,8 @@ public class ImageData<T extends NumericType<T>,
     private int originalHeight;
     private int originalNumberOfSlice;
     // parameters
-    private double xyPixelSize;
-    private double zPixelSize;
-    private String unit="microns";
+    private int xyPixelSize;
+    private int zPixelSize;
     private int analysisWindow;
     private double smoothingSigma;
     private int sliceIndexForTuning;
@@ -179,25 +178,21 @@ public class ImageData<T extends NumericType<T>,
     public void setOriginalNumberOfSlice(int originalNumberOfSlice) { this.originalNumberOfSlice = originalNumberOfSlice; }
 
 
-    public double getXyPixelSize() {
+    public int getXyPixelSize() {
         return xyPixelSize;
     }
 
-    public void setXyPixelSize(double xyPixelSize) {
+    public void setXyPixelSize(int xyPixelSize) {
         this.xyPixelSize = xyPixelSize;
     }
 
-    public double getzPixelSize() {
+    public int getzPixelSize() {
         return zPixelSize;
     }
 
-    public void setzPixelSize(double zPixelSize) {
+    public void setzPixelSize(int zPixelSize) {
         this.zPixelSize = zPixelSize;
     }
-
-    public String getUnit() { return unit;}
-
-    public void setUnit(String unit) {this.unit = unit;}
 
     public int getAnalysisWindow() {
         return analysisWindow;

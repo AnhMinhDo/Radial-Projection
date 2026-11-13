@@ -72,7 +72,7 @@ public class BatchProcessWholeStackWorker extends SwingWorker<Void, Void> {
             double vesselRadius= imageData.getInnerVesselRadius();
             List<Point> coordinatesBatch = imageData.getUserSelectedCentroidsList();
             int slideForTuning = 0;
-            int pixelScaleINNanometer = (int)imageData.getXyPixelSize()*1000;
+            int pixelScaleINNanometer = imageData.getXyPixelSize();
             int totalNumOfSlice = (int)hybridStackSmoothed.dimension(2);
             IJ.log("Processing file: " + imageData.getImagePath().getFileName().toString());
             Reconstruction recon = new Reconstruction(hybridStackSmoothed,

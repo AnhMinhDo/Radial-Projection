@@ -2,7 +2,6 @@ package schneiderlab.tools.radialprojection.controllers.uiaction.radialprojectio
 
 import ij.ImagePlus;
 import ij.gui.Toolbar;
-import ij.measure.Calibration;
 import org.scijava.Context;
 import org.scijava.log.LogService;
 import schneiderlab.tools.radialprojection.controllers.workers.RadialProjectionAndUnrollingWorker;
@@ -51,7 +50,6 @@ public class RadialProjectionAndUnrollingButtonAction implements ActionListener 
         // Create copy of cellulose using cursors
         ImagePlus cellulose = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                 radialProjectionModel.getImageData().getCellulose(), "Non Smoothed Cellulose Stack");
-        double xyPixelSize = radialProjectionModel.getImageData().getXyPixelSize();
         RadialProjectionAndUnrollingWorker radialProjectionAndUnrollingWorker = new RadialProjectionAndUnrollingWorker(
                 hybridNonSmoothed,
                 hybridSmoothed,
@@ -59,7 +57,7 @@ public class RadialProjectionAndUnrollingButtonAction implements ActionListener 
                 lignin,
                 radialProjectionModel.getImageData().getEdgeBinaryMaskImagePlus(),
                 radialProjectionModel.getImageData().getVesselList(),
-                xyPixelSize,
+                (int)mainView.getSpinnerXYPixelSizeCreateSideView().getValue()/1000.0,
                 true,
                 context
         );

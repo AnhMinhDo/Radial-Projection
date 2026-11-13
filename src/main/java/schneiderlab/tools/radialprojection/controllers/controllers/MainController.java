@@ -322,22 +322,22 @@ public class MainController {
 //                vesselsSegmentationModel.setXyPixelSize(value);
 //            }
 //        });
-//        // spinner xy pixel size
-//        mainView.getSpinnerXYPixelSizeCreateSideView().addChangeListener(new ChangeListener() {
-//            @Override
-//            public void stateChanged(ChangeEvent e) {
-//                int value = (int) mainView.getSpinnerXYPixelSizeCreateSideView().getValue();
-//                vesselsSegmentationModel.setXyPixelSize(value);
-//            }
-//        });
-//        // spinner z pixel size
-//        mainView.getSpinnerZPixelSizeCreateSideView().addChangeListener(new ChangeListener() {
-//            @Override
-//            public void stateChanged(ChangeEvent e) {
-//                int value = (int) mainView.getSpinnerZPixelSizeCreateSideView().getValue();
-//                vesselsSegmentationModel.setzPixelSize(value);
-//            }
-//        });
+        // spinner xy pixel size
+        mainView.getSpinnerXYPixelSizeCreateSideView().addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                int value = (int) mainView.getSpinnerXYPixelSizeCreateSideView().getValue();
+                vesselsSegmentationModel.setXyPixelSize(value);
+            }
+        });
+        // spinner z pixel size
+        mainView.getSpinnerZPixelSizeCreateSideView().addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                int value = (int) mainView.getSpinnerZPixelSizeCreateSideView().getValue();
+                vesselsSegmentationModel.setzPixelSize(value);
+            }
+        });
         // spinner analysis window
         mainView.getSpinnerAnalysisWindow().addChangeListener(new ChangeListener() {
             @Override
@@ -467,7 +467,7 @@ public class MainController {
                                 (double)mainView.getSpinnerInnerVesselRadius().getValue(),
                                 vesselsSegmentationModel.getCoordinates(),
                                 vesselsSegmentationModel.getSliceIndexForTuning(),
-                                vesselsSegmentationModel.getXyPixelSize()*1000);
+                                (int)mainView.getSpinnerXYPixelSizeCreateSideView().getValue());
                         vesselsSegmentationModel.setOverlaySegmentation(reconstruction.process1Slide());
                         return null;
                     }
@@ -508,7 +508,8 @@ public class MainController {
                 ));
 
         // add the initial values from the vesselsegmentation model to the view
-
+        mainView.getSpinnerXYPixelSizeCreateSideView().setValue(vesselsSegmentationModel.getXyPixelSize());
+        mainView.getSpinnerZPixelSizeCreateSideView().setValue(vesselsSegmentationModel.getzPixelSize());
         mainView.getSpinnerAnalysisWindow().setValue(vesselsSegmentationModel.getAnalysisWindow());
         mainView.getSpinnerPreWatershedSmoothing().setValue(vesselsSegmentationModel.getSmoothingSigma());
         mainView.getSpinnerInnerVesselRadius().setValue(vesselsSegmentationModel.getInnerVesselRadius());
@@ -560,7 +561,7 @@ public class MainController {
                 RandomLineScanWorker randomLineScanWorker = new RandomLineScanWorker(
                         (Integer)mainView.getSpinnerNumberOfLineScan().getValue(),
                         (Integer) mainView.getSpinnerLineScanLength().getValue(),
-                        (int)analysisModel.getImageData().getXyPixelSize()*1000,
+                        analysisModel.getImageData().getXyPixelSize(),
                         analysisModel.getImageData().getVesselList()
                 );
                 randomLineScanWorker.addPropertyChangeListener(new PropertyChangeListener() {

@@ -4,7 +4,6 @@ import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
 import ij.gui.ProfilePlot;
-import ij.measure.Calibration;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
@@ -26,13 +25,11 @@ public class PolarProjection {
     private final int outputWidth;
     private final ShortProcessor hybridWallProcessor;
     private Vessel vessel;
-    private final double xyPixelSizeInMicron;
-    private final double xyPixelSize;
-    private final String unit;
+    private double xyPixelSizeInMicron;
     private Context context;
 
     public PolarProjection(ImagePlus hybridSmoothedStack,
-                           ImagePlus rawStack,
+                           ImagePlus RawStack,
                            ImagePlus binaryMaskEdge,
                             Vessel vesselObject,
                            int angleStep,
@@ -41,7 +38,7 @@ public class PolarProjection {
         this.vessel = vesselObject;
         this.hybridSmoothedStackImageStack = hybridSmoothedStack.getImageStack();
         this.binaryMaskEdgeImageStack = binaryMaskEdge.getImageStack();
-        this.rawStackImageStack = rawStack.getImageStack();
+        this.rawStackImageStack = RawStack.getImageStack();
         this.angleStep = angleStep;
         this.angleCount = (int) Math.ceil(360.0 / angleStep); // 360 degree of a circle
         this.centroidList = vesselObject.getCentroidArrayList();
@@ -50,9 +47,6 @@ public class PolarProjection {
         this.maxRadius = (int)Math.min(binaryMaskEdge.getHeight(),binaryMaskEdge.getWidth())/4;
         this.hybridWallProcessor = new ShortProcessor(outputWidth,outputHeight);
         this.xyPixelSizeInMicron = xyPixelSizeInMicron;
-        Calibration cal = rawStack.getCalibration();
-        this.xyPixelSize = cal.pixelWidth;
-        this.unit = cal.getUnit();
         this.context = context;
     }
 
@@ -61,11 +55,6 @@ public class PolarProjection {
         performPolarProjection();
 //        ContrastEnhancer contrastEnhancer = new ContrastEnhancer();
         ImagePlus result = new ImagePlus("polar projected Vessel", hybridWallProcessor);
-        // add calibrated information
-        Calibration cal = result.getCalibration();
-        cal.setUnit(this.unit);
-        cal.pixelWidth = xyPixelSize;
-        cal.pixelHeight = xyPixelSize;
 //        contrastEnhancer.stretchHistogram(result,0.35);
         return result;
     }

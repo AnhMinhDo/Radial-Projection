@@ -144,17 +144,17 @@ public class MainView extends JFrame {
 		return labelTargetXYPixelSize;
 	}
 
-//	public JSpinner getSpinnerXYPixelSizeCreateSideView() {
-//		return spinnerXYPixelSizeCreateSideView;
-//	}
+	public JSpinner getSpinnerXYPixelSizeCreateSideView() {
+		return spinnerXYPixelSizeCreateSideView;
+	}
 
 	public JLabel getLabelTargetZPixelSize() {
 		return labelTargetZPixelSize;
 	}
 
-//	public JSpinner getSpinnerZPixelSizeCreateSideView() {
-//		return spinnerZPixelSizeCreateSideView;
-//	}
+	public JSpinner getSpinnerZPixelSizeCreateSideView() {
+		return spinnerZPixelSizeCreateSideView;
+	}
 
 	public JLabel getLabelAnalysisWindow() {
 		return labelAnalysisWindow;

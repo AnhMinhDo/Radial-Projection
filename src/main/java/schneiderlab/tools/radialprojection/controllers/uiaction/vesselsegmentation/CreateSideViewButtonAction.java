@@ -1,7 +1,6 @@
 package schneiderlab.tools.radialprojection.controllers.uiaction.vesselsegmentation;
 
 import ij.IJ;
-import net.imagej.axis.Axes;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
 import org.scijava.Context;
 import org.scijava.display.Display;
@@ -56,7 +55,10 @@ public class CreateSideViewButtonAction implements ActionListener {
         vesselsSegmentationModel.setImageData(imageData);
         vesselsSegmentationModel.getImageData().setImagePath(vesselsSegmentationModel.getFilePath());
         logService.info("Load image at: " + vesselsSegmentationModel.getImageData().getImagePath().toAbsolutePath().toString());
-        CreateSideViewWorker createSideViewWorker = new CreateSideViewWorker(Paths.get(fileToProcess),
+        CreateSideViewWorker createSideViewWorker = new CreateSideViewWorker(
+                (int) mainView.getSpinnerXYPixelSizeCreateSideView().getValue(),
+                (int) mainView.getSpinnerZPixelSizeCreateSideView().getValue(),
+                Paths.get(fileToProcess),
                 context,
                 mainView
         );
@@ -79,9 +81,6 @@ public class CreateSideViewButtonAction implements ActionListener {
                 mainView.getTextField2StatusVesselSegmentation().setText("Side View Created");
                 mainView.getButtonProjAndSmooth().setEnabled(true);
                 mainView.getTextFieldCurrentFileSegmentation().setText(vesselsSegmentationModel.getFilePath().getFileName().toString());
-                int xdim = createSideViewWorker.getSideViewImgPlus().dimensionIndex(Axes.X);
-                double XYpixelSize = createSideViewWorker.getSideViewImgPlus().averageScale(xdim);
-                vesselsSegmentationModel.getImageData().setXyPixelSize(XYpixelSize);
             }
         });
         createSideViewWorker.execute();

@@ -4,7 +4,6 @@ import ij.ImagePlus;
 import ij.ImageStack;
 import ij.gui.Line;
 import ij.gui.ProfilePlot;
-import ij.measure.Calibration;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
@@ -22,8 +21,6 @@ public class UnrollSingleVessel {
     private final int maxRadius;
     private final int outputHeight;
     private final int outputWidth;
-    private final double xyPixelSize;
-    private final String unit;
     private ShortProcessor hybridWallProcessor;
 
     public UnrollSingleVessel(ImagePlus hybridSmoothedStack,
@@ -40,20 +37,12 @@ public class UnrollSingleVessel {
         this.outputHeight = (int)Math.ceil((double)Math.min(binaryMaskEdge.getHeight(), binaryMaskEdge.getWidth())*3.14); // the vessel must be enclosed inside the image of each slice, which means its diameter cannot be larger than the height(or width depend on which one is smaller) of that image, therefore, the circumference of the vessel cannot excess image_height*3.14
         this.outputWidth = rawImageStack.size();
         this.maxRadius = (int)Math.min(binaryMaskEdge.getHeight(),binaryMaskEdge.getWidth())/4;
-        Calibration cal = rawStack.getCalibration();
-        this.xyPixelSize = cal.pixelWidth;
-        this.unit = cal.getUnit();
     }
 
     // process function here
     public ImagePlus process(){
         performUnrolling();
-        ImagePlus result = new ImagePlus("Unrolled Vessel", hybridWallProcessor);
-        Calibration cal = result.getCalibration();
-        cal.setUnit(this.unit);
-        cal.pixelWidth = this.xyPixelSize;
-        cal.pixelHeight = this.xyPixelSize;
-        return result;
+        return new ImagePlus("Unrolled Vessel", hybridWallProcessor);
     }
 
     private void performUnrolling(){
