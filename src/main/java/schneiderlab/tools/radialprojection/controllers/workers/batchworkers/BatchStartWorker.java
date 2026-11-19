@@ -147,14 +147,14 @@ public class BatchStartWorker<T extends RealType<T>> extends SwingWorker<Void, V
                         sigmaValueFilter,
                         radius);
 
-                RandomAccessibleInterval<UnsignedShortType> hybridStackSmoothed = chs.process();
-                RandomAccessibleInterval<UnsignedShortType> hybridStackNonSmoothed = chs.getHybridNonSmoothedStack();
+                ImgPlus<UnsignedShortType> hybridStackSmoothed = chs.process();
+                ImgPlus<UnsignedShortType> hybridStackNonSmoothed = chs.getHybridNonSmoothedStack();
                 double radius = chs.getRadius();
                 int width = chs.getSmoothedStackWidth();
                 int height = chs.getSmoothedStackHeight();
                 int slicesNumber = chs.getSmoothedStackSlicesNumber();
-                RandomAccessibleInterval<UnsignedShortType> cellulose = chs.getCellulose();
-                RandomAccessibleInterval<UnsignedShortType> lignin = chs.getLignin();
+                ImgPlus<UnsignedShortType> cellulose = chs.getCellulose();
+                ImgPlus<UnsignedShortType> lignin = chs.getLignin();
                 // set Field for ImageData object
                 imageData.setHybridStackNonSmoothed(hybridStackNonSmoothed);
                 imageData.setHybridStackSmoothed(hybridStackSmoothed);
