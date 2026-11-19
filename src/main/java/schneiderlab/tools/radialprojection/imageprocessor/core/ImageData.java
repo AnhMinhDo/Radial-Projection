@@ -3,7 +3,6 @@ package schneiderlab.tools.radialprojection.imageprocessor.core;
 import ij.ImagePlus;
 import ij.gui.Overlay;
 import net.imagej.ImgPlus;
-import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.type.numeric.NumericType;
 import net.imglib2.type.numeric.real.FloatType;
 
@@ -46,18 +45,18 @@ public class ImageData<T extends NumericType<T>,
     // output from the vessel Segmentation step
     // output-create side view
     private ImgPlus<T> sideView;// Side view
-    private RandomAccessibleInterval<K> lignin;
+    private ImgPlus<K> lignin;
 //    private Path sideViewLigninPath;
-    private RandomAccessibleInterval<K> cellulose;
+    private ImgPlus<K> cellulose;
 //    private Path sideViewCellulosePath;
-    private RandomAccessibleInterval<K> hybridStackNonSmoothed;
+    private ImgPlus<K> hybridStackNonSmoothed;
 //    private Path sideViewHybridPath;
     private ImagePlus ligninImagePlus;
     private ImagePlus celluloseImagePlus;
     private ImagePlus hybridStackNonSmoothedImagePlus;
     private ImagePlus hybridStackSmoothedImagePlus;
     // output-projection and smoothing
-    private RandomAccessibleInterval<K> hybridStackSmoothed;
+    private ImgPlus<K> hybridStackSmoothed;
 //    private Path sideViewHybridSmoothedPath;
     private ImgPlus<K> projectedAndSmoothedHybrid;// projected and smooth hybrid
     private int hybridStackSmoothedWidth;
@@ -246,11 +245,11 @@ public class ImageData<T extends NumericType<T>,
         this.sideView = sideView;
     }
 
-    public RandomAccessibleInterval<K> getLignin() {
+    public ImgPlus<K> getLignin() {
         return lignin;
     }
 
-    public void setLignin(RandomAccessibleInterval<K> lignin) {
+    public void setLignin(ImgPlus<K> lignin) {
         this.lignin = lignin;
     }
 
@@ -262,11 +261,11 @@ public class ImageData<T extends NumericType<T>,
 //        this.sideViewLigninPath = sideViewLigninPath;
 //    }
 
-    public RandomAccessibleInterval<K> getCellulose() {
+    public ImgPlus<K> getCellulose() {
         return cellulose;
     }
 
-    public void setCellulose(RandomAccessibleInterval<K> cellulose) {this.cellulose = cellulose;}
+    public void setCellulose(ImgPlus<K> cellulose) {this.cellulose = cellulose;}
 
 //    public Path getSideViewCellulosePath() {
 //        return sideViewCellulosePath;
@@ -276,11 +275,11 @@ public class ImageData<T extends NumericType<T>,
 //        this.sideViewCellulosePath = sideViewCellulosePath;
 //    }
 
-    public RandomAccessibleInterval<K> getHybridStackNonSmoothed() {
+    public ImgPlus<K> getHybridStackNonSmoothed() {
         return hybridStackNonSmoothed;
     }
 
-    public void setHybridStackNonSmoothed(RandomAccessibleInterval<K> hybridStackNonSmoothed) {
+    public void setHybridStackNonSmoothed(ImgPlus<K> hybridStackNonSmoothed) {
         this.hybridStackNonSmoothed = hybridStackNonSmoothed;
     }
 
@@ -324,11 +323,11 @@ public class ImageData<T extends NumericType<T>,
         this.hybridStackNonSmoothedImagePlus = hybridStackNonSmoothedImagePlus;
     }
 
-    public RandomAccessibleInterval<K> getHybridStackSmoothed() {
+    public ImgPlus<K> getHybridStackSmoothed() {
         return hybridStackSmoothed;
     }
 
-    public void setHybridStackSmoothed(RandomAccessibleInterval<K> hybridStackSmoothed) {
+    public void setHybridStackSmoothed(ImgPlus<K> hybridStackSmoothed) {
         this.hybridStackSmoothed = hybridStackSmoothed;
     }
 

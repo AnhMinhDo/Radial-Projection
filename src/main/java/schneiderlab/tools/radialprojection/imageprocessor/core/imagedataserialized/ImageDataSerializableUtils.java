@@ -10,7 +10,10 @@ import io.scif.services.DatasetIOService;
 import net.imagej.Dataset;
 import net.imagej.ImgPlus;
 import net.imagej.axis.Axes;
-import net.imglib2.RandomAccessibleInterval;
+import net.imagej.axis.CalibratedAxis;
+import net.imglib2.img.Img;
+import net.imglib2.img.ImgView;
+import net.imglib2.img.array.ArrayImgFactory;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
 import net.imglib2.view.Views;
 import org.scijava.Context;
@@ -117,17 +120,18 @@ public class ImageDataSerializableUtils {
                 IJ.log("start importing the image to dataset");
                 Dataset sideViewTempStack = datasetIOService.open(imageData.getSideViewTempPathWithoutEdgeCentroid().toString());
                 IJ.log("dataset objects is imported");
-                // get the last channel(index 3) as a RandomAccessibleInterval
                 ImgPlus<UnsignedShortType> imgPlus = (ImgPlus<UnsignedShortType>) sideViewTempStack.getImgPlus();
                 int channelDim = imgPlus.dimensionIndex(Axes.CHANNEL);
-                RandomAccessibleInterval<UnsignedShortType> hybridSmoothedRAI = Views.hyperSlice(imgPlus,channelDim,3); // the hybridSmoothed stack has the channel index=3
-                RandomAccessibleInterval<UnsignedShortType> hybridNonSmoothedRAI = Views.hyperSlice(imgPlus,channelDim,2); // the hybridNonSmoothed stack has the channel index=2
-                RandomAccessibleInterval<UnsignedShortType> celluloseRAI = Views.hyperSlice(imgPlus,channelDim,1); // the hybridNonSmoothed stack has the channel index=2
-                RandomAccessibleInterval<UnsignedShortType> ligninRAI = Views.hyperSlice(imgPlus,channelDim,0); // the hybridNonSmoothed stack has the channel index=2
-                imageData.setHybridStackNonSmoothed(hybridNonSmoothedRAI);
-                imageData.setLignin(ligninRAI);
-                imageData.setCellulose(celluloseRAI);
-                imageData.setHybridStackSmoothed(hybridSmoothedRAI);
+                String baseName = imgPlus.getName();
+                // channel order in the saved side-view temp stack: 0 = lignin, 1 = cellulose, 2 = hybrid, 3 = hybrid smoothed
+                ImgPlus<UnsignedShortType> lignin = channelAsImgPlus(imgPlus, channelDim, 0, baseName + "_lignin");
+                ImgPlus<UnsignedShortType> cellulose = channelAsImgPlus(imgPlus, channelDim, 1, baseName + "_cellulose");
+                ImgPlus<UnsignedShortType> hybridNonSmoothed = channelAsImgPlus(imgPlus, channelDim, 2, baseName + "_hybrid");
+                ImgPlus<UnsignedShortType> hybridSmoothed = channelAsImgPlus(imgPlus, channelDim, 3, baseName + "_hybrid_smoothed");
+                imageData.setHybridStackNonSmoothed(hybridNonSmoothed);
+                imageData.setLignin(lignin);
+                imageData.setCellulose(cellulose);
+                imageData.setHybridStackSmoothed(hybridSmoothed);
             } catch (IOException e) {
                 IJ.log("fail to read the channels of side view");
             }
@@ -167,4 +171,23 @@ public class ImageDataSerializableUtils {
 
     }
 
+    /**
+     * Extract one channel of a multichannel stack as an ImgPlus, keeping the calibrated
+     * axes (scale + unit) of every non-channel dimension.
+     */
+    private static ImgPlus<UnsignedShortType> channelAsImgPlus(ImgPlus<UnsignedShortType> source,
+                                                              int channelDim,
+                                                              int channelIndex,
+                                                              String name) {
+        Img<UnsignedShortType> slice = ImgView.wrap(
+                Views.hyperSlice(source, channelDim, channelIndex),
+                new ArrayImgFactory<>(new UnsignedShortType()));
+        CalibratedAxis[] axes = new CalibratedAxis[source.numDimensions() - 1];
+        int i = 0;
+        for (int d = 0; d < source.numDimensions(); d++) {
+            if (d == channelDim) continue;
+            axes[i++] = source.axis(d).copy();
+        }
+        return new ImgPlus<>(slice, name, axes);
+    }
 }
