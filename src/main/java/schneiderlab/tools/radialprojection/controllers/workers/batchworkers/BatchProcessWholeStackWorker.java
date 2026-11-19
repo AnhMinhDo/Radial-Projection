@@ -119,6 +119,8 @@ public class BatchProcessWholeStackWorker extends SwingWorker<Void, Void> {
             // Create copy of cellulose using cursors
             ImagePlus celluloseStack = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                     imageData.getCellulose(), "Non Smoothed Cellulose Stack");
+            // prefer the pixel size from the image calibration, the ImageData value is the fallback
+            double xyPixelSizeInMicron = RadialProjectionUtils.pixelSizeInMicron(hybridSmoothedStack, imageData.getXyPixelSize()/1000.0);
             IJ.log("finish preparing input for Radial projection step");
             for (int i = 0; i < vesselArrayList.size(); i++){
                 vesselArrayList.get(i).resetCroppedRange(); // reset the range, in case the user has applied a range before, this give the user the option to redo the range selection
@@ -132,20 +134,20 @@ public class BatchProcessWholeStackWorker extends SwingWorker<Void, Void> {
                         imageData.getEdgeBinaryMaskImagePlus(),
                         vesselArrayList.get(i),
                         5, // 5 degree is considered adequately small angle
-                        imageData.getXyPixelSize()/1000.0,
+                        xyPixelSizeInMicron,
                         context);
                 PolarProjection polarProjectionCellulose = new PolarProjection(hybridSmoothedStack,celluloseStack,
                         imageData.getEdgeBinaryMaskImagePlus(),
                         vesselArrayList.get(i),
                         5, // 5 degree is considered adequately small angle
-                        imageData.getXyPixelSize()/1000.0,
+                        xyPixelSizeInMicron,
                         context);
                 PolarProjection polarProjectionLignin = new PolarProjection(hybridSmoothedStack,
                         ligninStack,
                         imageData.getEdgeBinaryMaskImagePlus(),
                         vesselArrayList.get(i),
                         5, // 5 degree is considered adequately small angle
-                        imageData.getXyPixelSize()/1000.0,
+                        xyPixelSizeInMicron,
                         context);
                 IJ.log("radial projection hybrid stack, vessel " + (i+1));
                 ImagePlus vesselPolarProjectionHybrid=polarProjectionHybrid.process();

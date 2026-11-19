@@ -7,6 +7,7 @@ import schneiderlab.tools.radialprojection.imageprocessor.core.Vessel;
 import schneiderlab.tools.radialprojection.imageprocessor.core.polarprojection.PolarProjection;
 import schneiderlab.tools.radialprojection.imageprocessor.core.unrolling.ContourDetection;
 import schneiderlab.tools.radialprojection.imageprocessor.core.unrolling.UnrollSingleVessel;
+import schneiderlab.tools.radialprojection.imageprocessor.core.utils.RadialProjectionUtils;
 
 import javax.swing.*;
 import java.util.List;
@@ -37,7 +38,8 @@ public class RadialProjectionAndUnrollingWorker extends SwingWorker<Void, Void> 
         this.ligninStack = ligninStack;
         this.edgeBinaryMaskEdge =edgeBinaryMaskEdge;
         this.vesselArrayList= vesselArrayList;
-        this.xyPixelSizeInMicron = xyPixelSizeInMicron;
+        // prefer the pixel size from the image calibration, the passed value is the fallback
+        this.xyPixelSizeInMicron = RadialProjectionUtils.pixelSizeInMicron(hybridSmoothedStack, xyPixelSizeInMicron);
         this.isFlipHorizontally = isFlipHorizontally;
         this.context= context;
     }

@@ -1,5 +1,6 @@
 package schneiderlab.tools.radialprojection.imageprocessor.core.utils;
 
+import ij.IJ;
 import ij.ImagePlus;
 import ij.measure.Calibration;
 import net.imagej.ImgPlus;
@@ -63,5 +64,37 @@ public class RadialProjectionUtils {
     public static String filenameWithoutExtension(String filenameWithExtension){
         int idx = filenameWithExtension.lastIndexOf(".");
         return filenameWithExtension.substring(0,idx);
+    }
+
+    /**
+     * Pixel width from the ImagePlus calibration, in micrometers.
+     * Falls back to the given value if the image is uncalibrated or the unit is not recognised.
+     */
+    public static double pixelSizeInMicron(ImagePlus imp, double fallbackInMicron) {
+        Calibration cal = imp.getCalibration();
+        double factor = unitToMicron(cal.getUnit());
+        if (!cal.scaled() || Double.isNaN(factor)) {
+            IJ.log("No usable calibration on " + imp.getTitle() + ", using pixel size from settings: " + fallbackInMicron + " µm");
+            return fallbackInMicron;
+        }
+        if (Math.abs(cal.pixelWidth - cal.pixelHeight) > 1e-9) {
+            IJ.log("Warning: pixelWidth (" + cal.pixelWidth + ") != pixelHeight (" + cal.pixelHeight + ") on " + imp.getTitle() + ", using pixelWidth");
+        }
+        return cal.pixelWidth * factor;
+    }
+
+    /** Conversion factor from the given length unit to micrometers, or NaN if the unit is not recognised. */
+    public static double unitToMicron(String unit) {
+        if (unit == null) return Double.NaN;
+        switch (unit.trim().toLowerCase()) {
+            case "µm": case "μm": case "um": case "micron": case "microns": case "micrometer": case "micrometers":
+                return 1.0;
+            case "nm": case "nanometer": case "nanometers":
+                return 0.001;
+            case "mm": case "millimeter": case "millimeters":
+                return 1000.0;
+            default:
+                return Double.NaN;
+        }
     }
 }
