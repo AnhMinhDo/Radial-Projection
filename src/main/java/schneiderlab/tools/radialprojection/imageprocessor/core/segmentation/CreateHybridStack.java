@@ -3,8 +3,12 @@ package schneiderlab.tools.radialprojection.imageprocessor.core.segmentation;
 import net.imagej.ImgPlus;
 import net.imagej.axis.Axes;
 import net.imagej.axis.AxisType;
+import net.imagej.axis.CalibratedAxis;
 import net.imagej.ops.OpService;
 import net.imglib2.RandomAccessibleInterval;
+import net.imglib2.img.Img;
+import net.imglib2.img.ImgView;
+import net.imglib2.img.array.ArrayImgFactory;
 import net.imglib2.img.display.imagej.ImageJFunctions;
 import net.imglib2.loops.LoopBuilder;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
@@ -28,14 +32,14 @@ public class CreateHybridStack {
     private final int windowSize;
     private final double sigmaValueForGaussianFilter;
     private final double radius;
-    private RandomAccessibleInterval<UnsignedShortType> hybridNonSmoothedStack;
-    private RandomAccessibleInterval<UnsignedShortType> hybridSmoothedStack;
+    private ImgPlus<UnsignedShortType> hybridNonSmoothedStack;
+    private ImgPlus<UnsignedShortType> hybridSmoothedStack;
     private int smoothedStackWidth;
     private int smoothedStackHeight;
     private int smoothedStackSlicesNumber;
     private int currentProgress;
-    private RandomAccessibleInterval<UnsignedShortType> lignin;
-    RandomAccessibleInterval<UnsignedShortType> cellulose;
+    private ImgPlus<UnsignedShortType> lignin;
+    private ImgPlus<UnsignedShortType> cellulose;
 
     @Parameter
     private final OpService ops;
@@ -74,24 +78,40 @@ public class CreateHybridStack {
         this.pcs.firePropertyChange("progress", previousProgress, currentProgress);
     }
 
-    public RandomAccessibleInterval<UnsignedShortType> getHybridNonSmoothedStack() {
+    public ImgPlus<UnsignedShortType> getHybridNonSmoothedStack() {
         return hybridNonSmoothedStack;
     }
 
     public double getRadius() { return radius; }
 
-    public RandomAccessibleInterval<UnsignedShortType> getSmoothedStack() {return hybridSmoothedStack;}
+    public ImgPlus<UnsignedShortType> getSmoothedStack() {return hybridSmoothedStack;}
 
     public int getSmoothedStackWidth() {return smoothedStackWidth;}
 
     public int getSmoothedStackHeight() {return smoothedStackHeight;}
     public int getSmoothedStackSlicesNumber() {return smoothedStackSlicesNumber;}
 
-    public RandomAccessibleInterval<UnsignedShortType> getLignin() { return lignin;}
+    public ImgPlus<UnsignedShortType> getLignin() { return lignin;}
 
-    public RandomAccessibleInterval<UnsignedShortType> getCellulose() {return cellulose;}
+    public ImgPlus<UnsignedShortType> getCellulose() {return cellulose;}
 
-    public RandomAccessibleInterval<UnsignedShortType> process() throws IOException {
+    /**
+     * Copy the calibrated axes (scale + unit) of the input image, skipping the channel axis.
+     * Views.hyperSlice keeps the remaining dimensions in their original order, so these axes
+     * line up with the single-channel slices.
+     */
+    private CalibratedAxis[] axesWithoutChannel(int channelDimIdx) {
+        int n = imgPlus.numDimensions() - (channelDimIdx >= 0 ? 1 : 0);
+        CalibratedAxis[] axes = new CalibratedAxis[n];
+        int i = 0;
+        for (int d = 0; d < imgPlus.numDimensions(); d++) {
+            if (d == channelDimIdx) continue;
+            axes[i++] = imgPlus.axis(d).copy();
+        }
+        return axes;
+    }
+
+    public ImgPlus<UnsignedShortType> process() throws IOException {
 //        // get the status Service
 //        StatusService statusService = context.getService(StatusService.class);
 //        //
@@ -141,26 +161,30 @@ public class CreateHybridStack {
         double weightCelluloseRatio = (double) weightCellulose /100;
         double weightLigninRatio = (double) weightLignin /100;
         // split the channels
-        this.cellulose = Views.hyperSlice(imgPlus, channelDimIdx, 0);
-        this.lignin = Views.hyperSlice(imgPlus, channelDimIdx, 1);
+        String baseName = imgPlus.getName();
+        ArrayImgFactory<UnsignedShortType> factory = new ArrayImgFactory<>(new UnsignedShortType());
+        Img<UnsignedShortType> celluloseImg = ImgView.wrap(Views.hyperSlice(imgPlus, channelDimIdx, 0), factory);
+        Img<UnsignedShortType> ligninImg = ImgView.wrap(Views.hyperSlice(imgPlus, channelDimIdx, 1), factory);
+        this.cellulose = new ImgPlus<>(celluloseImg, baseName + "_cellulose", axesWithoutChannel(channelDimIdx));
+        this.lignin = new ImgPlus<>(ligninImg, baseName + "_lignin", axesWithoutChannel(channelDimIdx));
 //        RandomAccessibleInterval<FloatType> cellulose32 = ops.convert().float32(Views.hyperSlice(imgPlus, channelDimIdx, 0));
 //        RandomAccessibleInterval<FloatType> lignin32 = ops.convert().float32(Views.hyperSlice(imgPlus, channelDimIdx, 1));
 //        RandomAccessibleInterval<FloatType> hybrid = ops.convert().float32(Views.hyperSlice(imgPlus, channelDimIdx, 1));
-        RandomAccessibleInterval<UnsignedShortType> hybrid = ops.create().img(lignin); // store the result for hybrid
+        Img<UnsignedShortType> hybrid = ops.create().img(ligninImg); // store the result for hybrid
 //        // Containers for result
 ////        RandomAccessibleInterval<FloatType> celluloseMultiplied = ops.create().img(cellulose);
 //        RandomAccessibleInterval<FloatType> ligninMultiplied = ops.create().img(lignin);
-        RandomAccessibleInterval<UnsignedShortType> projectedStack = ops.create().img(lignin);
-        RandomAccessibleInterval<UnsignedShortType> smoothedStack = ops.create().img(lignin);
+        Img<UnsignedShortType> projectedStack = ops.create().img(ligninImg);
+        Img<UnsignedShortType> smoothedStack = ops.create().img(ligninImg);
 //        // multiply with weight
 //        ops.math().multiply(hybrid, cellulose, weightCelluloseRatioFloatType);
 //        ops.math().multiply(ligninMultiplied, lignin, weightLigninRatioFloatType);
 //        ops.math().add(hybrid,celluloseMultiplied,ligninMultiplied);
-        LoopBuilder.setImages(cellulose,lignin,hybrid)
+        LoopBuilder.setImages(celluloseImg,ligninImg,hybrid)
                 .multiThreaded()
                 .forEachPixel((c, l, h)->
                         h.setReal(c.get() * weightCelluloseRatio + l.get()*weightLigninRatio));
-        hybridNonSmoothedStack = hybrid;
+        hybridNonSmoothedStack = new ImgPlus<>(hybrid, baseName + "_hybrid", axesWithoutChannel(channelDimIdx));
         // perform window sliding Projection, each new slide is the average projection of all the slide in the window
         WindowSlidingProjection wsp = new WindowSlidingProjection();
         PropertyChangeListener slideProgressListener = new PropertyChangeListener() {
@@ -184,7 +208,7 @@ public class CreateHybridStack {
         this.smoothedStackHeight = (int) height;
         this.smoothedStackSlicesNumber = (int) depth;
 //        cellulose = null; lignin = null; celluloseMultiplied = null; ligninMultiplied = null;
-        hybridSmoothedStack=smoothedStack;
-        return smoothedStack;
+        hybridSmoothedStack = new ImgPlus<>(smoothedStack, baseName + "_hybrid_smoothed", axesWithoutChannel(channelDimIdx));
+        return hybridSmoothedStack;
     }
 }
