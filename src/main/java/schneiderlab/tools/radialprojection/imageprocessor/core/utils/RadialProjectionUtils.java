@@ -1,6 +1,8 @@
 package schneiderlab.tools.radialprojection.imageprocessor.core.utils;
 
 import ij.ImagePlus;
+import ij.measure.Calibration;
+import net.imagej.ImgPlus;
 import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.img.Img;
 import net.imglib2.img.array.ArrayImgs;
@@ -36,6 +38,26 @@ public class RadialProjectionUtils {
         ImagePlus impUnsignedShort = ImageJFunctions.wrapUnsignedShort(copy, name);
         impUnsignedShort.resetDisplayRange();
         return impUnsignedShort;
+    }
+
+    /**
+     * Same as the RAI version, but carries the pixel size and unit of the ImgPlus over
+     * to the ImagePlus Calibration. Dimensions are mapped by position, matching how
+     * ImageJFunctions lays out the ImagePlus: d0 -> pixelWidth, d1 -> pixelHeight, d2 -> pixelDepth.
+     */
+    public static ImagePlus copyAndConvertRandomAccessIntervalToImagePlus(ImgPlus<UnsignedShortType> input, String name){
+        ImagePlus imp = copyAndConvertRandomAccessIntervalToImagePlus(
+                (RandomAccessibleInterval<UnsignedShortType>) input, name);
+        if (input.numDimensions() == 3) {
+            imp.setDimensions(1, (int) input.dimension(2), 1); // make the 3rd dimension Z slices
+        }
+        Calibration cal = imp.getCalibration();
+        cal.pixelWidth = input.averageScale(0);
+        if (input.numDimensions() > 1) cal.pixelHeight = input.averageScale(1);
+        if (input.numDimensions() > 2) cal.pixelDepth = input.averageScale(2);
+        String unit = input.axis(0).unit();
+        if (unit != null && !unit.isEmpty()) cal.setUnit(unit);
+        return imp;
     }
 
     public static String filenameWithoutExtension(String filenameWithExtension){
