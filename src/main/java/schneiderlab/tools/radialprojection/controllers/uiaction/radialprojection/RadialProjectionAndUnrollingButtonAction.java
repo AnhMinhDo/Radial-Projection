@@ -43,7 +43,7 @@ public class RadialProjectionAndUnrollingButtonAction implements ActionListener 
         ImagePlus hybridNonSmoothed = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                 radialProjectionModel.getImageData().getHybridStackNonSmoothed(), "Non Smoothed Hybrid Stack");
         ImagePlus hybridSmoothed = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                radialProjectionModel.getImageData().getHybridStackSmoothed(), "Non Smoothed Hybrid Stack");
+                radialProjectionModel.getImageData().getHybridStackSmoothed(), "Smoothed Hybrid Stack");
         // Create copy of Lignin using cursors
         ImagePlus lignin = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                 radialProjectionModel.getImageData().getLignin(), "Non Smoothed Lignin Stack");

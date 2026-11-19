@@ -45,7 +45,7 @@ public class BatchRadialProjectionWorker extends SwingWorker<Void, Void> {
             ImagePlus hybridNonSmoothed = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                     imageData.getHybridStackNonSmoothed(), "Non Smoothed Hybrid Stack");
             ImagePlus hybridSmoothed = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                    imageData.getHybridStackSmoothed(), "Non Smoothed Hybrid Stack");
+                    imageData.getHybridStackSmoothed(), "Smoothed Hybrid Stack");
             // Create copy of Lignin using cursors
             ImagePlus lignin = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
                     imageData.getLignin(), "Non Smoothed Lignin Stack");
