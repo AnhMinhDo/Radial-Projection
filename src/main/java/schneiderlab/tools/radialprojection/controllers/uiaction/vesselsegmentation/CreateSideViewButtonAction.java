@@ -78,6 +78,7 @@ public class CreateSideViewButtonAction implements ActionListener {
                 DisplayService displayService = context.getService(DisplayService.class);
                 Display<UnsignedShortType> sideviewDisplay = (Display<UnsignedShortType>) displayService.createDisplay("Orthogonal View", createSideViewWorker.getSideViewImgPlus());
                 vesselsSegmentationModel.setSideViewDisplay(sideviewDisplay);
+                mainView.getProgressBarVesselSegmentation().setValue(100);
                 mainView.getTextField2StatusVesselSegmentation().setText("Side View Created");
                 mainView.getButtonProjAndSmooth().setEnabled(true);
                 mainView.getTextFieldCurrentFileSegmentation().setText(vesselsSegmentationModel.getFilePath().getFileName().toString());

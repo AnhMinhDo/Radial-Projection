@@ -213,6 +213,7 @@ public class CreateSideView <T extends RealType<T>>{
         // perform create-side-view using reslice
         ConvertService convertService = context.getService(ConvertService.class);
         ImagePlus imagePlusInput = convertService.convert(imgPlusInput, ImagePlus.class);
+        setNewProgressValue((int)(6*(100/totalNumberOfSteps))); // update ProgressBar: input converted
         CreateOrthogonalView createOrthogonalView;
         if(imagePlusInput.getWidth() < imagePlusInput.getHeight()){
             createOrthogonalView = new CreateOrthogonalView(StartAt.TOP,imagePlusInput);
@@ -220,12 +221,14 @@ public class CreateSideView <T extends RealType<T>>{
             createOrthogonalView = new CreateOrthogonalView(StartAt.LEFT,imagePlusInput);
         }
         ImagePlus sideView = createOrthogonalView.getOrthogonalView();
+        setNewProgressValue((int)(7*(100/totalNumberOfSteps))); // update ProgressBar: reslice done
         StackConverter stackConverter = new StackConverter(sideView);
         stackConverter.convertToGray16();
         imagePlusInput=null;
         System.gc();
         Dataset ds = convertService.convert(sideView, Dataset.class);
         outputImgPlus = (ImgPlus<UnsignedShortType>) ds.getImgPlus();
+        setNewProgressValue(100); // update ProgressBar: finished
         return outputImgPlus;
     }
 
