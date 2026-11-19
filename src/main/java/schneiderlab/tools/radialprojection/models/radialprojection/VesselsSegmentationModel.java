@@ -4,12 +4,10 @@ import ij.ImagePlus;
 import ij.Prefs;
 import ij.gui.Overlay;
 import net.imagej.ImgPlus;
-import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.type.numeric.integer.UnsignedShortType;
 import org.scijava.display.Display;
 import schneiderlab.tools.radialprojection.imageprocessor.core.ImageData;
 import schneiderlab.tools.radialprojection.imageprocessor.core.Vessel;
-import schneiderlab.tools.radialprojection.imageprocessor.core.utils.RadialProjectionUtils;
 import java.awt.*;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,15 +36,7 @@ public class VesselsSegmentationModel {
     // output-create side view
     private ImgPlus<UnsignedShortType> sideView;
     private Display<UnsignedShortType> sideViewDisplay;
-    private RandomAccessibleInterval<UnsignedShortType> lignin;
-    private ImagePlus ligninImagePlus;
-    private RandomAccessibleInterval<UnsignedShortType> cellulose;
-    private ImagePlus celluloseImagePlus;
-    private RandomAccessibleInterval<UnsignedShortType> hybridStackNonSmoothed;
-    private ImagePlus hybridStackNonSmoothedImagePlus;
     // output-projection and smoothing
-    private RandomAccessibleInterval<UnsignedShortType> hybridStackSmoothed;
-    private ImagePlus hybridStackSmoothedImagePlus;
     private ImagePlus hybridStackSmoothedDisplay;
     private ImagePlus hybridStackNonSmoothedDisplay;
     private int hybridStackSmoothedWidth;
@@ -132,31 +122,6 @@ public class VesselsSegmentationModel {
         this.sideViewDisplay = sideViewDisplay;
     }
 
-    public RandomAccessibleInterval<UnsignedShortType> getHybridStackNonSmoothed() {
-        return hybridStackNonSmoothed;
-    }
-
-    public ImagePlus getHybridStackNonSmoothedImagePlus(){
-        if(hybridStackNonSmoothedImagePlus!= null){
-            return hybridStackNonSmoothedImagePlus;
-        } else{
-            hybridStackNonSmoothedImagePlus = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                    hybridStackNonSmoothed, "Non Smoothed hybrid Stack");
-            return hybridStackNonSmoothedImagePlus;
-        }
-    }
-    public void setHybridStackNonSmoothed(RandomAccessibleInterval<UnsignedShortType> hybridStackNonSmoothed) {
-        this.hybridStackNonSmoothed = hybridStackNonSmoothed;
-    }
-
-    public RandomAccessibleInterval<UnsignedShortType> getHybridStackSmoothed() {
-        return hybridStackSmoothed;
-    }
-
-    public void setHybridStackSmoothed(RandomAccessibleInterval<UnsignedShortType> hybridStackSmoothed) {
-        this.hybridStackSmoothed = hybridStackSmoothed;
-    }
-
     public ImagePlus getHybridStackSmoothedDisplay() {
         return hybridStackSmoothedDisplay;
     }
@@ -217,56 +182,6 @@ public class VesselsSegmentationModel {
 
     public void setEdgeCentroidMaskImagePlus(ImagePlus edgeCentroidMaskImagePlus) {
         EdgeCentroidMaskImagePlus = edgeCentroidMaskImagePlus;
-    }
-
-    public RandomAccessibleInterval<UnsignedShortType> getLignin() {
-        return lignin;
-    }
-
-    public ImagePlus getLigninImagePlus(){
-        if(ligninImagePlus!= null){
-            return ligninImagePlus;
-        } else{
-            ligninImagePlus = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                    lignin, "Non Smoothed Lignin Stack");
-            return ligninImagePlus;
-        }
-    }
-
-    public void setLignin(RandomAccessibleInterval<UnsignedShortType> lignin) {
-        this.lignin = lignin;
-    }
-
-    public RandomAccessibleInterval<UnsignedShortType> getCellulose() {
-        return cellulose;
-    }
-
-    public ImagePlus getCelluloseImagePlus(){
-        if(celluloseImagePlus!= null){
-            return celluloseImagePlus;
-        } else{
-            celluloseImagePlus = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                    cellulose, "Non Smoothed cellulose Stack");
-            return celluloseImagePlus;
-        }
-    }
-
-    public void setCellulose(RandomAccessibleInterval<UnsignedShortType> cellulose) {
-        this.cellulose = cellulose;
-    }
-
-    public ImagePlus getHybridStackSmoothedImagePlus() {
-        if(this.hybridStackSmoothedImagePlus!=null){
-            return hybridStackSmoothedImagePlus;
-        } else {
-            hybridStackSmoothedImagePlus = RadialProjectionUtils.copyAndConvertRandomAccessIntervalToImagePlus(
-                    hybridStackSmoothed, "Smoothed hybrid Stack");
-            return hybridStackSmoothedImagePlus;
-        }
-    }
-
-    public void setHybridStackSmoothedImagePlus(ImagePlus hybridStackSmoothedImagePlus) {
-        this.hybridStackSmoothedImagePlus = hybridStackSmoothedImagePlus;
     }
 
     public Overlay getOverlaySegmentation() {

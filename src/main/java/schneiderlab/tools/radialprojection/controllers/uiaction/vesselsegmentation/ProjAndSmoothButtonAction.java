@@ -49,12 +49,8 @@ public class ProjAndSmoothButtonAction implements ActionListener {
                 }
                 if ("state".equals(evt.getPropertyName()) &&
                         evt.getNewValue() == SwingWorker.StateValue.DONE){
-                    vesselsSegmentationModel.setHybridStackNonSmoothed(pasw.getHybridStackNonSmoothed());
-                    vesselsSegmentationModel.setHybridStackSmoothed(pasw.getHybridStackSmoothed());
                     vesselsSegmentationModel.setHybridStackSmoothedWidth(pasw.getWidth());
                     vesselsSegmentationModel.setHybridStackSmoothedHeight(pasw.getHeight());
-                    vesselsSegmentationModel.setCellulose(pasw.getCellulose());
-                    vesselsSegmentationModel.setLignin(pasw.getLignin());
                     vesselsSegmentationModel.setHybridStackSmoothedSlicesNumber(pasw.getSlicesNumber());
                     // set Field for ImageData object
                     vesselsSegmentationModel.getImageData().setHybridStackNonSmoothed(pasw.getHybridStackNonSmoothed());
