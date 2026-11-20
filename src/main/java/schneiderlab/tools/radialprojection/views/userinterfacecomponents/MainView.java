@@ -1049,7 +1049,7 @@ public class MainView extends JFrame {
 
 					//---- textFieldCurrentFileAnalysis ----
 					textFieldCurrentFileAnalysis.setEditable(false);
-					panelImageForAnalysis.add(textFieldCurrentFileAnalysis, "cell 1 0 2 1");
+					panelImageForAnalysis.add(textFieldCurrentFileAnalysis, "cell 1 0 2 1,width 400:400:400");
 
 					//======== scrollPaneAnalysisInputImage ========
 					{
@@ -1175,7 +1175,7 @@ public class MainView extends JFrame {
 
 					//---- textFieldOutputAnalysis ----
 					textFieldOutputAnalysis.setEditable(false);
-					panelExportResult.add(textFieldOutputAnalysis, "cell 1 0");
+					panelExportResult.add(textFieldOutputAnalysis, "cell 1 0,width 400:400:400");
 
 					//---- buttonExportToXLSX ----
 					buttonExportToXLSX.setText("Export Result to XLSX");
