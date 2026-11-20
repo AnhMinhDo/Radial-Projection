@@ -7,6 +7,8 @@ import ij.gui.ProfilePlot;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
+import ij.measure.Calibration;
+import schneiderlab.tools.radialprojection.imageprocessor.core.utils.RadialProjectionUtils;
 import org.scijava.Context;
 import schneiderlab.tools.radialprojection.imageprocessor.core.Vessel;
 import ij.plugin.ContrastEnhancer;
@@ -24,6 +26,7 @@ public class PolarProjection {
     private final int outputHeight;
     private final int outputWidth;
     private final ShortProcessor hybridWallProcessor;
+    private final Calibration outputCalibration;
     private Vessel vessel;
     private double xyPixelSizeInMicron;
     private Context context;
@@ -39,6 +42,7 @@ public class PolarProjection {
         this.hybridSmoothedStackImageStack = hybridSmoothedStack.getImageStack();
         this.binaryMaskEdgeImageStack = binaryMaskEdge.getImageStack();
         this.rawStackImageStack = RawStack.getImageStack();
+        this.outputCalibration = RadialProjectionUtils.projectionOutputCalibration(RawStack.getCalibration());
         this.angleStep = angleStep;
         this.angleCount = (int) Math.ceil(360.0 / angleStep); // 360 degree of a circle
         this.centroidList = vesselObject.getCentroidArrayList();
@@ -55,6 +59,7 @@ public class PolarProjection {
         performPolarProjection();
 //        ContrastEnhancer contrastEnhancer = new ContrastEnhancer();
         ImagePlus result = new ImagePlus("polar projected Vessel", hybridWallProcessor);
+        result.setCalibration(outputCalibration);
 //        contrastEnhancer.stretchHistogram(result,0.35);
         return result;
     }

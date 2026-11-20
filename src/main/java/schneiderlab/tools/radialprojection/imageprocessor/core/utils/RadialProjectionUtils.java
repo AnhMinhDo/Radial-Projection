@@ -97,4 +97,17 @@ public class RadialProjectionUtils {
                 return Double.NaN;
         }
     }
+
+    /**
+     * Calibration for radial projection / unrolling outputs:
+     * output X (one column per slice) = input Z, output Y = input Y.
+     */
+    public static Calibration projectionOutputCalibration(Calibration input) {
+        Calibration out = new Calibration();
+        out.pixelWidth = input.pixelDepth;
+        out.pixelHeight = input.pixelHeight;
+        out.setXUnit(input.getZUnit());
+        out.setYUnit(input.getYUnit());
+        return out;
+    }
 }

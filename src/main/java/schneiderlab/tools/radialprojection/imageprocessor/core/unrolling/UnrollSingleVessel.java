@@ -7,6 +7,8 @@ import ij.gui.ProfilePlot;
 import ij.process.ByteProcessor;
 import ij.process.ImageProcessor;
 import ij.process.ShortProcessor;
+import ij.measure.Calibration;
+import schneiderlab.tools.radialprojection.imageprocessor.core.utils.RadialProjectionUtils;
 
 import java.awt.*;
 import java.util.List;
@@ -22,6 +24,7 @@ public class UnrollSingleVessel {
     private final int outputHeight;
     private final int outputWidth;
     private ShortProcessor hybridWallProcessor;
+    private final Calibration outputCalibration;
 
     public UnrollSingleVessel(ImagePlus hybridSmoothedStack,
                             ImagePlus rawStack,
@@ -29,6 +32,7 @@ public class UnrollSingleVessel {
                            List<Point> centroidList1Vessel,
                            int angleStep) {
         this.rawImageStack = rawStack.getImageStack();
+        this.outputCalibration = RadialProjectionUtils.projectionOutputCalibration(rawStack.getCalibration());
         this.hybridSmoothedStack = hybridSmoothedStack.getImageStack();
         this.binaryMaskEdgeImageStack = binaryMaskEdge.getImageStack();
         this.angleStep = angleStep;
@@ -42,7 +46,9 @@ public class UnrollSingleVessel {
     // process function here
     public ImagePlus process(){
         performUnrolling();
-        return new ImagePlus("Unrolled Vessel", hybridWallProcessor);
+        ImagePlus result = new ImagePlus("Unrolled Vessel", hybridWallProcessor);
+        result.setCalibration(outputCalibration);
+        return result;
     }
 
     private void performUnrolling(){
