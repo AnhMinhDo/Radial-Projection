@@ -175,6 +175,7 @@ public class BatchProcessWholeStackWorker extends SwingWorker<Void, Void> {
                 imageStackRadialProjection.addSlice(vesselPolarProjectionCellulose.getProcessor());
                 imageStackRadialProjection.addSlice(vesselPolarProjectionHybrid.getProcessor());
                 ImagePlus combineRadialProjection = new ImagePlus("RadialProjection_Vessel_"+(i+1),imageStackRadialProjection);
+                combineRadialProjection.setDimensions(3, 1, 1); // lignin, cellulose, hybrid as channels
                 combineRadialProjection.setCalibration(vesselPolarProjectionHybrid.getCalibration());
                 FileSaver radialProjectionSaver = new FileSaver(combineRadialProjection);
 
@@ -232,6 +233,7 @@ public class BatchProcessWholeStackWorker extends SwingWorker<Void, Void> {
                 imageStackUnrolling.addSlice(vesselUnrolledCellulose.getProcessor());
                 imageStackUnrolling.addSlice(vesselUnrolledHybrid.getProcessor());
                 ImagePlus combineUnrolling = new ImagePlus("unrolled_Vessel_"+(i+1),imageStackUnrolling);
+                combineUnrolling.setDimensions(3, 1, 1); // lignin, cellulose, hybrid as channels
                 combineUnrolling.setCalibration(vesselUnrolledHybrid.getCalibration());
                 FileSaver unrollingSaver = new FileSaver(combineUnrolling);
                 // create the path for the radialProjection and unrolling output
