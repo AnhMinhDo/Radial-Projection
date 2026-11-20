@@ -32,6 +32,7 @@ public class SaveRadialProjectionOutputWorker extends SwingWorker<Void, Void> {
             imageStack.addSlice(vessel.getRadialProjectionCellulose().getProcessor());
             imageStack.addSlice(vessel.getRadialProjectionHybrid().getProcessor());
             ImagePlus imagePlus = new ImagePlus("RadialProjection_Vessel_"+index,imageStack);
+            imagePlus.setCalibration(vessel.getRadialProjectionHybrid().getCalibration());
             FileSaver radialProjectionHybridSaver = new FileSaver(imagePlus);
             radialProjectionHybridSaver.saveAsTiff(dirPath.resolve("_RadialProjection_Vessel_"+index).toString());
         }

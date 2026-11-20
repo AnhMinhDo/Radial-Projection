@@ -44,6 +44,7 @@ public class SaveUnrollingOutputWorker extends SwingWorker<Void, Void> {
             }
             imageStack.addSlice(shortProcessor);
             ImagePlus imagePlus = new ImagePlus("Unrolled_Vessel_"+index,imageStack);
+            imagePlus.setCalibration(vessel.getUnrolledVesselHybrid().getCalibration());
             FileSaver radialProjectionHybridSaver = new FileSaver(imagePlus);
             radialProjectionHybridSaver.saveAsTiff(dirPath.resolve("_Unrolled_Vessel_"+index).toString());
         }
