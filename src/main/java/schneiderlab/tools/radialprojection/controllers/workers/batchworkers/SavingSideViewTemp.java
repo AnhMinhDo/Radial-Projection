@@ -4,6 +4,7 @@ import ij.IJ;
 import ij.ImagePlus;
 import ij.ImageStack;
 import ij.io.FileSaver;
+import ij.measure.Calibration;
 import net.imagej.ImgPlus;
 import net.imagej.axis.Axes;
 import net.imagej.axis.AxisType;
@@ -38,13 +39,24 @@ public class SavingSideViewTemp {
         RandomAccessibleInterval<UnsignedShortType> hybridStackNonSmoothed = imageData.getHybridStackNonSmoothed();
         RandomAccessibleInterval<UnsignedShortType> ligninStackNonSmoothed = imageData.getLignin();
         RandomAccessibleInterval<UnsignedShortType> celluloseStackNonSmoothed = imageData.getCellulose();
-        RandomAccessibleInterval<UnsignedShortType> hybrideStackSmoothed = imageData.getHybridStackSmoothed();
+        ImgPlus<UnsignedShortType> hybrideStackSmoothed = imageData.getHybridStackSmoothed();
         int width = imageData.getHybridStackSmoothedWidth();
         int height = imageData.getHybridStackSmoothedHeight();
         int slices = imageData.getHybridStackSmoothedSlicesNumber();
         double scaleX = (double) ((int) imageData.getXyPixelSize()) / 1000;
         double scaleY = (double) ((int) imageData.getXyPixelSize()) / 1000;
         double scaleZ = (double) ((int) imageData.getzPixelSize()) / 1000;
+        String unit = "microns";
+        // prefer the calibration of the smoothed hybrid stack, the settings values above are the fallback
+        String stackUnit = hybrideStackSmoothed.axis(0).unit();
+        if (stackUnit != null && !stackUnit.isEmpty() && hybrideStackSmoothed.numDimensions() > 2) {
+            scaleX = hybrideStackSmoothed.averageScale(0);
+            scaleY = hybrideStackSmoothed.averageScale(1);
+            scaleZ = hybrideStackSmoothed.averageScale(2);
+            unit = stackUnit;
+        } else {
+            IJ.log("No calibration on the smoothed hybrid stack, using pixel size from settings for the side view temp file");
+        }
         // build the path for the output
 //            Path outputDir = imageData.getImageOutputPath();
 //            String outputFileNameXylemWaterView = "Xylem_Water_View-"+filename;
@@ -57,13 +69,19 @@ public class SavingSideViewTemp {
                 noOfChannels,
                 slices, scaleZ,
                 1,
-                "microns");
+                unit);
         copyImgPlusToChannel(ligninStackNonSmoothed, merge, 0);
         copyImgPlusToChannel(celluloseStackNonSmoothed, merge, 1);
         copyImgPlusToChannel(hybridStackNonSmoothed, merge, 2);
         copyImgPlusToChannel(hybrideStackSmoothed, merge, 3);
 //            copyByteProcessorToChannel(edgeAndCentroidMaskStack, merge,3);
         ImagePlus mergeImagePlus = ImageJFunctions.wrapUnsignedShort(merge, merge.getName());
+        // set the calibration explicitly so FileSaver writes it into the TIFF header
+        Calibration mergeCalibration = mergeImagePlus.getCalibration();
+        mergeCalibration.pixelWidth = scaleX;
+        mergeCalibration.pixelHeight = scaleY;
+        mergeCalibration.pixelDepth = scaleZ;
+        mergeCalibration.setUnit(unit);
         FileSaver mergeImagePlusSaver = new FileSaver(mergeImagePlus);
         mergeImagePlusSaver.saveAsTiff(completeOutPutPath.toAbsolutePath().toString());
         IJ.log("Saving ImagePlus SideView Complete: " + imageData.getImagePath().getFileName());
